@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Иван и Олеся — приглашение на свадьбу</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <!-- Арка: нижний декоративный слой обеих секций. -->
+    <div class="invite__art" aria-hidden="true">
+      <img class="invite__arch" src="img/invite-arch.webp" alt="" loading="lazy">
+    </div>
+    <!-- Общий слой замка для перехода между секциями. -->
+    <div class="castle-scene" data-castle-scene aria-hidden="true">
+      <img class="castle-scene__image" data-castle src="img/hero-castle.webp" width="630" height="420" alt="">
+    </div>
+    <!-- Первый экран: начало -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__art" aria-hidden="true">
+        <img class="hero__decor hero__fabric-top" src="img/hero-fabric-top.webp" alt="">
+        <img class="hero__decor hero__envelope-flap" src="img/hero-envelope-flap.webp" alt="">
+        <img class="hero__decor hero__wax-seal" src="img/hero-wax-seal.webp" alt="">
+
+        <img class="hero__decor hero__fabric-bottom" src="img/hero-fabric-bottom.webp" alt="">
+        <img class="hero__decor hero__flowers" src="img/hero-flowers.webp" alt="">
+      </div>
+      <div class="container hero__container">
+        <div class="hero__inner">
+          <p class="hero__subtitle"><span class="hero__subtitle-accent">Приглашение</span><span>на нашу свадьбу</span></p>
+          <img class="hero__divider hero__divider--top" src="img/divider.webp" width="90" height="30" alt="">
+          <h1 class="title hero__title" id="hero-title">Иван и Олеся</h1>
+          <img class="hero__divider hero__divider--bottom" src="img/divider.webp" width="90" height="30" alt="">
+          <time class="hero__date" datetime="2027-02-27">27.02.2027</time>
+          <a class="btn hero__button" href="#invite">Подтвердить присутствие</a>
+        </div>
+      </div>
+    </section>
+    <!-- Первый экран: конец -->
+
+    <!-- Приглашение: начало -->
+    <section class="invite" id="invite" aria-labelledby="invite-title" tabindex="-1">
+
+      <div class="container">
+        <div class="invite__inner">
+          <h2 class="title invite__title" id="invite-title">Дорогие родные<br>и друзья!</h2>
+          <img class="invite__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
+          <p class="text invite__text">Мы в преддверии важного события — уже 27 февраля мы станем семьёй. И нам очень хочется, чтобы в этот день рядом были те, кто нам дорог.</p>
+          <p class="text invite__text">Приглашаем вас на нашу свадьбу — разделить радость, крепко обнять друг друга и сохранить в памяти счастливые мгновения этого дня.</p>
+        </div>
+      </div>
+      <img class="invite__couple" src="img/invite-couple.webp" alt="" loading="lazy">
+    </section>
+    <!-- Приглашение: конец -->
+
+    <!-- Программа дня: начало -->
+    <section class="timeline" aria-labelledby="timeline-title" data-timeline>
+      <img class="timeline__flowers" src="img/timeline-flowers-top.webp" alt="" loading="lazy">
+      <div class="container timeline__container">
+        <div class="timeline__inner">
+          <h2 class="title timeline__title" id="timeline-title">Программа дня</h2>
+          <img class="timeline__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
+          <div class="timeline__body">
+            <!-- SVG остаётся доступным JS для расчёта движения по пути. -->
+            <svg class="timeline__track" data-timeline-svg data-src="img/timeline-path.svg" viewBox="0 0 12 540" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path data-timeline-path d="M6 0V540" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+              <g data-timeline-stops fill="currentColor">
+                <circle cx="6" cy="0" r="2"></circle><circle cx="6" cy="108" r="2"></circle>
+                <circle cx="6" cy="216" r="2"></circle><circle cx="6" cy="324" r="2"></circle>
+                <circle cx="6" cy="432" r="2"></circle><circle cx="6" cy="540" r="2"></circle>
+              </g>
+              <circle class="timeline__cursor" data-timeline-cursor cx="0" cy="0" r="4" fill="currentColor"></circle>
+            </svg>
+            <ol class="timeline__list" role="list">
+              <li class="timeline__row" data-timeline-item>
+                <img class="timeline__icon" src="img/timeline-welcome.webp" width="90" height="90" alt="" loading="lazy">
+                <div class="timeline__item">
+                  <time class="timeline__time" datetime="11:30">11:30</time>
+                  <p class="timeline__text">Сбор гостей во Дворце бракосочетания № 4</p>
+                </div>
+              </li>
+              <li class="timeline__row" data-timeline-item>
+                <img class="timeline__icon" src="img/timeline-reception.webp" width="90" height="90" alt="" loading="lazy">
+                <div class="timeline__item">
+                  <time class="timeline__time" datetime="13:00">13:00</time>
+                  <p class="timeline__text">Фуршет и книга пожеланий в Hilton Moscow Leningradskaya</p>
+                </div>
+              </li>
+              <li class="timeline__row" data-timeline-item>
+                <img class="timeline__icon" src="img/timeline-banquet.webp" width="90" height="90" alt="" loading="lazy">
+                <div class="timeline__item">
+                  <time class="timeline__time" datetime="14:00">14:00</time>
+                  <p class="timeline__text">Праздничный банкет</p>
+                </div>
+              </li>
+              <li class="timeline__row" data-timeline-item>
+                <img class="timeline__icon" src="img/timeline-cake.webp" width="90" height="90" alt="" loading="lazy">
+                <div class="timeline__item">
+                  <time class="timeline__time" datetime="17:30">17:30</time>
+                  <p class="timeline__text">Свадебный торт</p>
+                </div>
+              </li>
+              <li class="timeline__row" data-timeline-item>
+                <img class="timeline__icon" src="img/timeline-departure.webp" width="90" height="90" alt="" loading="lazy">
+                <div class="timeline__item">
+                  <time class="timeline__time" datetime="18:00">18:00</time>
+                  <p class="timeline__text">Отъезд молодожёнов в свадебное путешествие</p>
+                </div>
+              </li>
+              <li class="timeline__row" data-timeline-item>
+                <img class="timeline__icon" src="img/timeline-finale.webp" width="90" height="90" alt="" loading="lazy">
+                <div class="timeline__item">
+                  <time class="timeline__time" datetime="19:00">19:00</time>
+                  <p class="timeline__text">Завершение вечера</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <img class="timeline__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
+          <div class="timeline__note">
+            <p class="timeline__note-text">Ровно в 18:00 начнётся новая глава — молодые уезжают в свадебное путешествие. Но торжество не утихнет: для наших гостей веселье продлится до 19:00.</p>
+          </div>
+        </div>
+      </div>
+      <img class="timeline__ribbon" src="img/timeline-ribbon-bottom.webp" alt="" loading="lazy">
+    </section>
+    <!-- Программа дня: конец -->
+  </main>
+</body>
+</html>

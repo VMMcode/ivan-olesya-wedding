@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="540" viewBox="0 0 12 540" fill="none">
+  <path data-timeline-path="" d="M6 0V540" stroke="#631318" stroke-width="1"/>
+  <g fill="#631318">
+    <circle cx="6" cy="0" r="2"/>
+    <circle cx="6" cy="108" r="2"/>
+    <circle cx="6" cy="216" r="2"/>
+    <circle cx="6" cy="324" r="2"/>
+    <circle cx="6" cy="432" r="2"/>
+    <circle cx="6" cy="540" r="2"/>
+  </g>
+</svg>

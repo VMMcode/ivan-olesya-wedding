@@ -1,0 +1,555 @@
+/* --- Подключение шрифтов --- */
+@font-face {
+  font-family: "Allegretto Script One";
+  src: url("fonts/allegretto-script-one.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TT Drugs";
+  src: url("fonts/tt-drugs-regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* --- Обнуление стилей --- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 62.5%; /* 1rem = 10px при стандартном размере браузера */
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+
+body {
+  min-height: 100svh;
+  font: var(--text-size)/1.5 var(--t-font);
+  color: var(--text-color);
+  background: var(--bg-color);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* --- Переменные --- */
+:root {
+  --bg-color: #FEF6EA;
+  --text-color: #382526;
+  --accent-color: #631318;
+  --accent-secondary-color: #DAA755;
+  --h-font: "Allegretto Script One", cursive;
+  --t-font: "TT Drugs", Arial, sans-serif;
+  --tb-padding: 6rem 0;
+  --text-size: 1.6rem;
+  --btn-font-size: 1.5rem;
+  --btn-padding: 1.6rem 2.4rem;
+  --radius-full: 999rem;
+}
+
+/* --- Контейнер и основные стили --- */
+.container {
+  position: relative;
+  width: 100%;
+  max-width: clamp(32rem, 90vw, 44rem);
+  margin: 0 auto;
+  padding: 0 clamp(1.6rem, 4vw, 2rem);
+}
+
+.page {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 39.3rem);
+  margin-inline: auto;
+  background: var(--bg-color);
+  isolation: isolate;
+}
+
+/* --- Общие компоненты --- */
+.title {
+  font-family: var(--h-font);
+  font-weight: 400;
+}
+
+.text,
+.btn {
+  font-family: var(--t-font);
+}
+
+/* --- Переход замка между секциями --- */
+.castle-scene {
+  height: 100%;
+  --scene-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  bottom: auto;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Без JS замок остаётся на исходном месте первого экрана. */
+.castle-scene__image {
+  position: absolute;
+  top: calc(100svh - 43 * var(--scene-unit));
+  left: calc(100% - 53 * var(--scene-unit));
+  width: calc(63 * var(--scene-unit));
+  height: calc(42 * var(--scene-unit));
+  max-width: none;
+  transform-origin: 0 0;
+}
+
+.castle-scene.is-ready .castle-scene__image {
+  top: 0;
+  left: 0;
+  transform: translate(var(--castle-x), var(--castle-y)) scale(var(--castle-scale-x), var(--castle-scale-y));
+}
+/* --- Первый экран --- */
+.hero {
+  z-index: 1;
+  /* 1 единица = 10px при 393px, пропорционально уменьшается до 360px. */
+  --hero-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  position: relative;
+  height: 100svh;
+  container-type: inline-size;
+  isolation: isolate;
+  color: var(--accent-color);
+}
+
+.hero__art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: visible;
+  /* Обрезаем верх и бока, оставляя декору выход вниз. */
+  clip-path: inset(0 0 -100vmax 0);
+  pointer-events: none;
+}
+
+/* Размеры из фрейма 393px; экспорт файлов не задаёт размер вёрстки. */
+.hero__decor {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+
+.hero__fabric-top {
+  z-index: 2;
+  width: calc(50.5 * var(--hero-unit));
+  top: calc(-4 * var(--hero-unit));
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.hero__envelope-flap {
+  width: calc(39.3 * var(--hero-unit));
+  z-index: 3;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.hero__wax-seal {
+  z-index: 4;
+  width: calc(10 * var(--hero-unit));
+  top: calc(5 * var(--hero-unit));
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.hero__fabric-bottom {
+  z-index: 2;
+  right: calc(-4 * var(--hero-unit));
+  bottom: calc(-2 * var(--hero-unit));
+  width: calc(44.4 * var(--hero-unit));
+  height: calc(22.2 * var(--hero-unit));
+}
+
+.hero__flowers {
+  z-index: 3;
+  left: calc(-3 * var(--hero-unit));
+  bottom: calc(-3 * var(--hero-unit));
+  width: calc(31.5 * var(--hero-unit));
+  height: calc(31.5 * var(--hero-unit));
+}
+
+.hero__container {
+  padding-inline: calc(1.6 * var(--hero-unit));
+  height: 100%;
+  max-width: none;
+}
+
+.hero__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hero-unit);
+  height: 100%;
+  padding-block: calc(13 * var(--hero-unit)) calc(6 * var(--hero-unit));
+  text-align: center;
+}
+
+.hero__inner > * {
+  flex-shrink: 0;
+}
+
+.hero__subtitle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font: 400 calc(3.6 * var(--hero-unit))/1 var(--h-font);
+}
+
+.hero__subtitle-accent {
+  margin-right: calc(0.6 * var(--hero-unit));
+  font-size: calc(5.6 * var(--hero-unit));
+}
+
+.hero__divider {
+  width: 9rem;
+  height: 3rem;
+  object-fit: contain;
+  align-self: center;
+}
+
+.hero__divider--top {
+  margin-bottom: auto;
+}
+
+.hero__title {
+  font-size: calc(6.8 * var(--hero-unit));
+  line-height: 1;
+}
+
+.hero__divider--bottom {
+  margin-top: auto;
+}
+
+.hero__date {
+  font: italic 400 calc(2.4 * var(--hero-unit))/1.2 var(--t-font);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--btn-padding);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  color: var(--bg-color);
+  background:
+    linear-gradient(var(--accent-color), var(--accent-color)) padding-box,
+    linear-gradient(120deg, var(--accent-secondary-color), #fff0c4 35%, var(--accent-secondary-color) 60%, #9b672d 80%, var(--accent-secondary-color)) border-box;
+  font-size: var(--btn-font-size);
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.hero__button {
+  --btn-font-size: calc(1.5 * var(--hero-unit));
+  --btn-padding: calc(1.6 * var(--hero-unit)) calc(2.4 * var(--hero-unit));
+  max-width: 100%;
+  /* Резерв под замок с уменьшением отступа на невысоких экранах. */
+  margin-top: clamp(0rem, calc(100svh - 55 * var(--hero-unit)), calc(30 * var(--hero-unit)));
+}
+
+/* Исчезновение синхронизировано с прогрессом движения замка. */
+.hero__flowers,
+.hero__fabric-bottom {
+  opacity: var(--hero-decor-opacity, 1);
+}
+/* --- Приглашение --- */
+.invite {
+  overflow: hidden;
+  --invite-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  position: relative;
+  z-index: 1;
+  padding: var(--tb-padding);
+  padding-top: 18rem;
+  container-type: inline-size;
+  isolation: isolate;
+  margin-top: 2rem;
+}
+
+/* Резервируем видимую часть иллюстрации в обычном потоке. */
+.invite::after {
+  content: "";
+  display: block;
+  height: calc(42.4 * var(--invite-unit));
+  margin-top: 1rem;
+}
+
+.invite__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.invite__title {
+  color: var(--accent-color);
+  font-size: clamp(4.3969rem, 12.2137cqw, 4.8rem);
+  line-height: 0.9;
+}
+
+.invite__divider {
+  flex-shrink: 0;
+  width: 9rem;
+  height: 3rem;
+  object-fit: contain;
+}
+
+.invite__text {
+  max-width: 90%;
+  margin-top: 1rem;
+  font-size: var(--text-size);
+  text-align: center;
+}
+
+/* Арка лежит под обеими секциями, ниже общего слоя замка. */
+.invite__art {
+  --invite-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  position: absolute;
+  z-index: -1;
+  top: calc(100svh + 2rem);
+  left: 0;
+  right: 0;
+  height: calc(100% - 100svh - 2rem);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.invite__arch {
+  position: absolute;
+  top: 0;
+  right: calc(-2 * var(--invite-unit));
+  width: calc(44 * var(--invite-unit));
+  height: calc(78 * var(--invite-unit));
+  max-width: none;
+}
+
+.invite__couple {
+  position: absolute;
+  bottom: calc(-8 * var(--invite-unit));
+  left: 50%;
+  width: calc(39.3 * var(--invite-unit));
+  height: calc(50.4 * var(--invite-unit));
+  max-width: none;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* --- Программа дня --- */
+.timeline {
+  overflow-x: clip;
+  overflow-y: visible;
+  /* Предварительный интервал между пунктами; уточняется по макету. */
+  --timeline-gap: 3rem;
+  --timeline-icon-size: 9rem;
+  --timeline-column-gap: 4.4rem;
+  position: relative;
+  z-index: 1;
+  padding: var(--tb-padding);
+  container-type: inline-size;
+  isolation: isolate;
+  background: var(--bg-color);
+}
+
+.timeline__container {
+  max-width: none;
+  padding-inline: 1.6rem;
+}
+
+.timeline__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.timeline__title {
+  color: var(--accent-color);
+  font-size: clamp(4.3969rem, 12.2137cqw, 4.8rem);
+  line-height: 0.9;
+  text-align: center;
+}
+
+.timeline__divider {
+  width: 9rem;
+  height: 3rem;
+  object-fit: contain;
+}
+
+.timeline__body {
+  position: relative;
+  width: 100%;
+  margin-block: 1rem;
+}
+
+.timeline__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--timeline-gap);
+  list-style: none;
+}
+
+.timeline__row {
+  display: flex;
+  align-items: center;
+  gap: var(--timeline-column-gap);
+  min-height: var(--timeline-icon-size);
+}
+
+.timeline__icon {
+  flex: 0 0 var(--timeline-icon-size);
+  width: var(--timeline-icon-size);
+  height: var(--timeline-icon-size);
+  object-fit: contain;
+}
+
+.timeline__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  text-align: left;
+  transform-origin: left center;
+}
+
+.timeline__time {
+  color: var(--accent-color);
+  font: 400 3.6rem/1.2 var(--h-font);
+  transform-origin: left center;
+}
+
+.timeline__text {
+  color: var(--text-color);
+  font: 400 1.4rem/1.2 var(--t-font);
+}
+
+.timeline__track {
+  position: absolute;
+  top: calc(var(--timeline-icon-size) / 2);
+  left: calc(var(--timeline-icon-size) + var(--timeline-column-gap) / 2 - 0.6rem);
+  width: 1.2rem;
+  height: calc(100% - var(--timeline-icon-size));
+  overflow: visible;
+  color: var(--accent-color);
+  pointer-events: none;
+}
+
+.timeline__cursor {
+  visibility: hidden;
+}
+
+.timeline.is-timing-ready .timeline__cursor {
+  visibility: visible;
+}
+
+.timeline.is-timing-ready .timeline__item {
+  transition: transform 0.6s ease;
+}
+
+.timeline.is-timing-ready .timeline__time {
+  transition: transform 0.6s ease;
+}
+
+.timeline.is-timing-ready .timeline__icon {
+  opacity: 0.65;
+  filter: brightness(0.9);
+  transition: opacity 0.6s ease, filter 0.6s ease, transform 0.6s ease;
+}
+
+.timeline.is-timing-ready .timeline__row.is-active .timeline__item {
+  transform: scale(1.025);
+}
+
+.timeline.is-timing-ready .timeline__row.is-active .timeline__time {
+  transform: scale(1.04);
+}
+
+.timeline.is-timing-ready .timeline__row.is-active .timeline__icon {
+  opacity: 1;
+  filter: brightness(1.05);
+  transform: scale(1.08);
+}
+
+.timeline__note {
+  width: 100cqw;
+  margin-top: 1rem;
+  padding: 2.8rem 1rem;
+  background: url("img/timeline-note-frame.webp") center / 100% 100% no-repeat;
+  text-align: center;
+}
+
+.timeline__note-text {
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+  font: 400 1.4rem/1.2 var(--t-font);
+}
+
+/* Размеры декоративных композиций можно уточнить после добавления файлов. */
+.timeline__flowers {
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * clamp(2.7481rem, 7.6336cqw, 3rem));
+  left: 50%;
+  width: clamp(41.4962rem, 115.2672cqw, 45.3rem);
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.timeline__ribbon {
+  width: 100%;
+  height: auto;
+  margin-top: 1rem;
+  pointer-events: none;
+}
+/* --- Анимации и уменьшенное движение --- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
