@@ -71,10 +71,10 @@ button {
 
 /* --- Переменные --- */
 :root {
-  --bg-color: #FEF6EA;
+  --bg-color: #fef6ea;
   --text-color: #382526;
   --accent-color: #631318;
-  --accent-secondary-color: #DAA755;
+  --accent-secondary-color: #daa755;
   --h-font: "Allegretto Script One", cursive;
   --t-font: "TT Drugs", Arial, sans-serif;
   --tb-padding: 6rem 0;
@@ -96,7 +96,9 @@ button {
 .page {
   position: relative;
   container-type: inline-size;
-  width: min(100%, 39.3rem);
+  /* Ширина открытки как у референса; 393px остаётся базой композиции. */
+  width: min(100%, 51.2rem);
+  --decor-unit: clamp(0.916030534rem, 2.544529262cqw, 1.302798982rem);
   margin-inline: auto;
   background: var(--bg-color);
   isolation: isolate;
@@ -116,20 +118,36 @@ button {
 /* --- Переход замка между секциями --- */
 .castle-scene {
   height: 100%;
-  --scene-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  --scene-unit: clamp(0.916030534rem, 2.544529262cqw, 1.302798982rem);
   position: absolute;
   z-index: 0;
   inset: 0;
   bottom: auto;
   overflow: hidden;
+  /* Начальный выход замка вниз скрыт hero; обрезка раскрывается при переходе. */
+  clip-path: inset(0 0 var(--castle-bottom-clip, calc(100% - 100svh)) 0);
   pointer-events: none;
+  /* Замок растворяется на последних 140px перед нижним краем invite. */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - 14 * var(--scene-unit)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - 14 * var(--scene-unit)),
+    transparent 100%
+  );
 }
 
 /* Без JS замок остаётся на исходном месте первого экрана. */
 .castle-scene__image {
   position: absolute;
-  top: calc(100svh - 43 * var(--scene-unit));
-  left: calc(100% - 53 * var(--scene-unit));
+  top: max(
+    calc(100svh - 33 * var(--scene-unit)),
+    clamp(43.969465632rem, 122.13740458cqw, 48rem)
+  );
+  left: calc(100% - 45 * var(--scene-unit));
   width: calc(63 * var(--scene-unit));
   height: calc(42 * var(--scene-unit));
   max-width: none;
@@ -139,13 +157,16 @@ button {
 .castle-scene.is-ready .castle-scene__image {
   top: 0;
   left: 0;
-  transform: translate(var(--castle-x), var(--castle-y)) scale(var(--castle-scale-x), var(--castle-scale-y));
+  transform: translate(var(--castle-x), var(--castle-y))
+    scale(var(--castle-scale-x), var(--castle-scale-y));
 }
 /* --- Первый экран --- */
 .hero {
   z-index: 1;
   /* 1 единица = 10px при 393px, пропорционально уменьшается до 360px. */
   --hero-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  /* Сдвигаем всю верхнюю композицию за экран, сохраняя её масштаб. */
+  --hero-top-shift: max(0rem, calc(15 * var(--decor-unit) - 11 * var(--hero-unit)));
   position: relative;
   height: 100svh;
   container-type: inline-size;
@@ -157,7 +178,8 @@ button {
   position: absolute;
   z-index: -1;
   inset: 0;
-  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
   /* Обрезаем верх и бока, оставляя декору выход вниз. */
   clip-path: inset(0 0 -100vmax 0);
   pointer-events: none;
@@ -172,48 +194,48 @@ button {
 
 .hero__fabric-top {
   z-index: 2;
-  width: calc(50.5 * var(--hero-unit));
-  top: calc(-4 * var(--hero-unit));
+  width: calc(50.5 * var(--decor-unit));
+  top: calc(-4 * var(--decor-unit) - var(--hero-top-shift));
   left: 50%;
   transform: translateX(-50%);
 }
 
 .hero__envelope-flap {
-  width: calc(39.3 * var(--hero-unit));
+  width: calc(39.3 * var(--decor-unit));
   z-index: 3;
-  top: 0;
+  top: calc(-1 * var(--hero-top-shift));
   left: 50%;
   transform: translateX(-50%);
 }
 
 .hero__wax-seal {
   z-index: 4;
-  width: calc(10 * var(--hero-unit));
-  top: calc(5 * var(--hero-unit));
+  width: calc(10 * var(--decor-unit));
+  top: calc(5 * var(--decor-unit) - var(--hero-top-shift));
   left: 50%;
   transform: translateX(-50%);
 }
 
 .hero__fabric-bottom {
   z-index: 2;
-  right: calc(-4 * var(--hero-unit));
-  bottom: calc(-2 * var(--hero-unit));
-  width: calc(44.4 * var(--hero-unit));
-  height: calc(22.2 * var(--hero-unit));
+  right: calc(-8 * var(--decor-unit));
+  bottom: calc(-5 * var(--decor-unit));
+  width: calc(44.4 * var(--decor-unit));
+  height: calc(22.2 * var(--decor-unit));
 }
 
 .hero__flowers {
   z-index: 3;
-  left: calc(-3 * var(--hero-unit));
-  bottom: calc(-3 * var(--hero-unit));
-  width: calc(31.5 * var(--hero-unit));
-  height: calc(31.5 * var(--hero-unit));
+  left: calc(-7 * var(--decor-unit));
+  bottom: calc(-7 * var(--decor-unit));
+  width: calc(31.5 * var(--decor-unit));
+  height: calc(31.5 * var(--decor-unit));
 }
 
 .hero__container {
   padding-inline: calc(1.6 * var(--hero-unit));
   height: 100%;
-  max-width: none;
+  max-width: 44rem;
 }
 
 .hero__inner {
@@ -277,7 +299,15 @@ button {
   color: var(--bg-color);
   background:
     linear-gradient(var(--accent-color), var(--accent-color)) padding-box,
-    linear-gradient(120deg, var(--accent-secondary-color), #fff0c4 35%, var(--accent-secondary-color) 60%, #9b672d 80%, var(--accent-secondary-color)) border-box;
+    linear-gradient(
+        120deg,
+        var(--accent-secondary-color),
+        #fff0c4 35%,
+        var(--accent-secondary-color) 60%,
+        #9b672d 80%,
+        var(--accent-secondary-color)
+      )
+      border-box;
   font-size: var(--btn-font-size);
   line-height: 1.2;
   text-align: center;
@@ -289,18 +319,25 @@ button {
   --btn-padding: calc(1.6 * var(--hero-unit)) calc(2.4 * var(--hero-unit));
   max-width: 100%;
   /* Резерв под замок с уменьшением отступа на невысоких экранах. */
-  margin-top: clamp(0rem, calc(100svh - 55 * var(--hero-unit)), calc(30 * var(--hero-unit)));
+  margin-top: clamp(
+    0rem,
+    calc(100svh - 55 * var(--hero-unit)),
+    calc(30 * var(--hero-unit))
+  );
 }
 
-/* Исчезновение синхронизировано с прогрессом движения замка. */
-.hero__flowers,
+/* Декор раздвигается синхронно с замком и возвращается при скролле вверх. */
+.hero__flowers {
+  transform: translateX(calc(-100% * var(--hero-decor-progress, 0)));
+}
+
 .hero__fabric-bottom {
-  opacity: var(--hero-decor-opacity, 1);
+  transform: translateX(calc(100% * var(--hero-decor-progress, 0)));
 }
 /* --- Приглашение --- */
 .invite {
   overflow: hidden;
-  --invite-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  --invite-unit: clamp(0.916030534rem, 2.544529262cqw, 1.302798982rem);
   position: relative;
   z-index: 1;
   padding: var(--tb-padding);
@@ -308,6 +345,7 @@ button {
   container-type: inline-size;
   isolation: isolate;
   margin-top: 2rem;
+  margin-bottom: 1rem;
 }
 
 /* Резервируем видимую часть иллюстрации в обычном потоке. */
@@ -348,7 +386,7 @@ button {
 
 /* Арка лежит под обеими секциями, ниже общего слоя замка. */
 .invite__art {
-  --invite-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  --invite-unit: clamp(0.916030534rem, 2.544529262cqw, 1.302798982rem);
   position: absolute;
   z-index: -1;
   top: calc(100svh + 2rem);
@@ -377,25 +415,35 @@ button {
   max-width: none;
   transform: translateX(-50%);
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - 22 * var(--invite-unit)),
+    transparent calc(100% - 8 * var(--invite-unit))
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - 22 * var(--invite-unit)),
+    transparent calc(100% - 8 * var(--invite-unit))
+  );
 }
+
 /* --- Программа дня --- */
 .timeline {
   overflow-x: clip;
   overflow-y: visible;
-  /* Предварительный интервал между пунктами; уточняется по макету. */
-  --timeline-gap: 3rem;
-  --timeline-icon-size: 9rem;
-  --timeline-column-gap: 4.4rem;
+  --timeline-gap: 4rem;
+  --timeline-icon-size: 7rem;
+  --timeline-column-gap: 5.5rem;
   position: relative;
   z-index: 1;
-  padding: var(--tb-padding);
+  padding-top: 8.5rem;
   container-type: inline-size;
   isolation: isolate;
   background: var(--bg-color);
 }
 
 .timeline__container {
-  max-width: none;
+  max-width: 44rem;
   padding-inline: 1.6rem;
 }
 
@@ -469,7 +517,9 @@ button {
 .timeline__track {
   position: absolute;
   top: calc(var(--timeline-icon-size) / 2);
-  left: calc(var(--timeline-icon-size) + var(--timeline-column-gap) / 2 - 0.6rem);
+  left: calc(
+    var(--timeline-icon-size) + var(--timeline-column-gap) / 2 - 0.6rem
+  );
   width: 1.2rem;
   height: calc(100% - var(--timeline-icon-size));
   overflow: visible;
@@ -496,7 +546,10 @@ button {
 .timeline.is-timing-ready .timeline__icon {
   opacity: 0.65;
   filter: brightness(0.9);
-  transition: opacity 0.6s ease, filter 0.6s ease, transform 0.6s ease;
+  transition:
+    opacity 0.6s ease,
+    filter 0.6s ease,
+    transform 0.6s ease;
 }
 
 .timeline.is-timing-ready .timeline__row.is-active .timeline__item {
@@ -534,7 +587,7 @@ button {
   z-index: -1;
   top: calc(-1 * clamp(2.7481rem, 7.6336cqw, 3rem));
   left: 50%;
-  width: clamp(41.4962rem, 115.2672cqw, 45.3rem);
+  width: clamp(41.4962rem, 115.2672cqw, 59.016793893rem);
   max-width: none;
   height: auto;
   transform: translateX(-50%);
@@ -547,6 +600,787 @@ button {
   margin-top: 1rem;
   pointer-events: none;
 }
+/* --- Локации --- */
+.location {
+  --location-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  position: relative;
+  z-index: 1;
+  padding-top: calc(4 * var(--location-unit));
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.location__container {
+  max-width: 44rem;
+  padding-inline: calc(2 * var(--location-unit));
+}
+
+.location__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.location__title {
+  color: var(--accent-color);
+  font-size: clamp(4.3969rem, 12.2137cqw, 4.8rem);
+  line-height: 0.9;
+}
+
+.location__divider {
+  width: 9rem;
+  height: 3rem;
+  margin-top: 1rem;
+  object-fit: contain;
+}
+
+.location__cards {
+  display: flex;
+  flex-direction: column;
+  gap: calc(3.2 * var(--location-unit));
+  width: 100%;
+  margin-top: calc(2 * var(--location-unit));
+}
+
+.location__card {
+  min-width: 0;
+}
+
+.location__photo-frame,
+.location__content {
+  position: relative;
+}
+
+.location__photo-frame {
+  padding: 4px;
+}
+
+/* Девять областей SVG: углы не деформируются, стороны растягиваются. */
+.location__photo-frame::after,
+.location__content::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: calc(1.6 * var(--location-unit)) solid transparent;
+  border-image: url("img/border.svg") 16 / 1 / 0 stretch;
+  pointer-events: none;
+}
+
+.location__photo {
+  --location-corner: calc(1.5 * var(--location-unit));
+  width: 100%;
+  height: auto;
+  /* Запас до загрузки файла; после загрузки используются пропорции фото. */
+  aspect-ratio: auto 353 / 125;
+  object-fit: contain;
+  mask:
+    radial-gradient(
+        circle at top left,
+        transparent var(--location-corner),
+        #000 calc(var(--location-corner) + 0.5px)
+      )
+      top left / 51% 51% no-repeat,
+    radial-gradient(
+        circle at top right,
+        transparent var(--location-corner),
+        #000 calc(var(--location-corner) + 0.5px)
+      )
+      top right / 51% 51% no-repeat,
+    radial-gradient(
+        circle at bottom left,
+        transparent var(--location-corner),
+        #000 calc(var(--location-corner) + 0.5px)
+      )
+      bottom left / 51% 51% no-repeat,
+    radial-gradient(
+        circle at bottom right,
+        transparent var(--location-corner),
+        #000 calc(var(--location-corner) + 0.5px)
+      )
+      bottom right / 51% 51% no-repeat;
+}
+
+.location__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: -1px;
+  padding: calc(1.6 * var(--location-unit)) calc(1.6 * var(--location-unit))
+    calc(2 * var(--location-unit));
+}
+
+.location__subtitle {
+  color: var(--accent-color);
+  font-size: calc(3.2 * var(--location-unit));
+  line-height: 1.1;
+}
+
+.location__venue {
+  font: 400 1.6rem/1.3 var(--t-font);
+}
+
+.location__details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+  max-width: 100%;
+}
+
+.location__detail {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font: 400 1.4rem/1.4 var(--t-font);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.location__detail::before {
+  content: "";
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  background: center / contain no-repeat;
+}
+
+.location__detail--address::before {
+  background-image: url("img/icon-map-pin.svg");
+}
+
+.location__detail--time::before {
+  background-image: url("img/icon-clock.svg");
+}
+
+.location__time {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.location__button {
+  max-width: 100%;
+  min-height: 4.4rem;
+  margin-top: 1rem;
+}
+
+.location__flowers-bottom {
+  position: relative;
+  width: calc(26 * var(--location-unit));
+  height: auto;
+  margin-top: calc(2 * var(--location-unit));
+  /* Нижние 20px остаются поверх начала следующей секции. */
+  margin-bottom: calc(-2 * var(--location-unit));
+  pointer-events: none;
+}
+
+/* --- Дресс-код --- */
+.dresscode {
+  --dresscode-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  position: relative;
+  padding: var(--tb-padding);
+  container-type: inline-size;
+}
+
+.dresscode__container {
+  max-width: 44rem;
+  padding-inline: calc(2 * var(--dresscode-unit));
+}
+
+.dresscode__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.dresscode__title {
+  color: var(--accent-color);
+  font-size: clamp(4.3969rem, 12.2137cqw, 4.8rem);
+  line-height: 0.9;
+}
+
+.dresscode__divider {
+  width: 9rem;
+  height: 3rem;
+  object-fit: contain;
+}
+
+.dresscode__text {
+  max-width: 100%;
+  margin-top: 1rem;
+  font-size: var(--text-size);
+}
+
+.dresscode__scene {
+  position: relative;
+  width: 100%;
+  height: clamp(37.5573rem, 104.3257cqw, 41rem);
+  --swatch-spread: clamp(0.8rem, 2.222222222cqw, 1.2rem);
+  margin-top: 1rem;
+  isolation: isolate;
+}
+
+.dresscode__palette {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  list-style: none;
+}
+
+.dresscode__swatch {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(6.4 * var(--dresscode-unit));
+  height: calc(6.4 * var(--dresscode-unit));
+  border-radius: 50%;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform: translate(-50%, -50%) translate(var(--swatch-x), var(--swatch-y));
+}
+
+/* Каждая строка образует пару слева и справа от девушки. */
+.dresscode__swatch--gray {
+  --swatch-x: calc(-10 * var(--dresscode-unit) - var(--swatch-spread));
+  --swatch-y: calc(-10 * var(--dresscode-unit));
+  --swatch-delay: 0s;
+  background-color: #9c9fa1;
+  background-image: url("img/dresscode-gray.webp");
+}
+
+.dresscode__swatch--light-blue {
+  --swatch-x: calc(10 * var(--dresscode-unit) + var(--swatch-spread));
+  --swatch-y: calc(-10 * var(--dresscode-unit));
+  --swatch-delay: 0.12s;
+  background-color: #a9c8dc;
+  background-image: url("img/dresscode-light-blue.webp");
+}
+
+.dresscode__swatch--beige {
+  --swatch-x: calc(-13.5 * var(--dresscode-unit) - var(--swatch-spread));
+  --swatch-y: 0rem;
+  --swatch-delay: 0.24s;
+  background-color: #d7c6ab;
+  background-image: url("img/dresscode-beige.webp");
+}
+
+.dresscode__swatch--brown {
+  --swatch-x: calc(13.5 * var(--dresscode-unit) + var(--swatch-spread));
+  --swatch-y: 0rem;
+  --swatch-delay: 0.36s;
+  background-color: #72523e;
+  background-image: url("img/dresscode-brown.webp");
+}
+
+.dresscode__swatch--navy {
+  --swatch-x: calc(-8 * var(--dresscode-unit) - var(--swatch-spread));
+  --swatch-y: calc(10 * var(--dresscode-unit));
+  --swatch-delay: 0.48s;
+  background-color: #243650;
+  background-image: url("img/dresscode-navy.webp");
+}
+
+.dresscode__swatch--green {
+  --swatch-x: calc(8 * var(--dresscode-unit) + var(--swatch-spread));
+  --swatch-y: calc(10 * var(--dresscode-unit));
+  --swatch-delay: 0.6s;
+  background-color: #8e9b7c;
+  background-image: url("img/dresscode-green.webp");
+}
+
+.dresscode__girl {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 50%;
+  width: auto;
+  height: clamp(36.6412rem, 101.7812cqw, 40rem);
+  object-fit: contain;
+  object-position: center bottom;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* До запуска кружки собраны за фигурой; без JS палитра сразу раскрыта. */
+.dresscode__scene.is-palette-ready:not(.is-visible) .dresscode__swatch {
+  transform: translate(-50%, -50%) translate(0, 0) scale(0.25);
+}
+
+.dresscode__scene.is-palette-ready.is-visible .dresscode__swatch {
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--swatch-delay);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dresscode__scene.is-palette-ready .dresscode__swatch {
+    transform: translate(-50%, -50%) translate(var(--swatch-x), var(--swatch-y));
+    transition: none;
+  }
+}
+
+/* --- Анкета гостя --- */
+.rsvp {
+  --rsvp-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  position: relative;
+  /* Раскрытое меню анкеты находится выше следующей секции. */
+  z-index: 2;
+  padding: calc(9 * var(--rsvp-unit)) 0 3rem;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.rsvp__art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: visible;
+  /* Обрезаем бока, сохраняя выход цветов вверх и вниз. */
+  clip-path: inset(-100vmax 0 -100vmax 0);
+  pointer-events: none;
+}
+
+.rsvp__flowers {
+  position: absolute;
+  top: calc(-3 * var(--rsvp-unit));
+  left: 50%;
+  width: calc(52.7 * var(--decor-unit));
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.rsvp__container,
+.contacts__container {
+  max-width: 44rem;
+  padding-inline: 2rem;
+}
+
+.rsvp__inner,
+.contacts__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.rsvp__title,
+.contacts__title {
+  color: var(--accent-color);
+  font-size: clamp(4.3969rem, 12.2137cqw, 4.8rem);
+  line-height: 0.9;
+}
+
+.rsvp__divider,
+.contacts__divider {
+  flex-shrink: 0;
+  width: 9rem;
+  height: 3rem;
+  object-fit: contain;
+}
+
+.rsvp__form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3rem;
+  width: 100%;
+  max-width: 30rem;
+  margin-top: 2rem;
+  text-align: left;
+}
+
+.rsvp__field {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  min-width: 0;
+}
+
+.rsvp__label,
+.rsvp__legend {
+  font: 400 clamp(1.6rem, 4.580152672cqw, 1.8rem)/1.3 var(--t-font);
+}
+
+.rsvp__label {
+  padding-inline: 0.6rem;
+}
+
+.rsvp__control {
+  width: 100%;
+  min-width: 0;
+  min-height: 4.4rem;
+  padding: 1rem 1.3rem;
+  border: 1px solid transparent;
+  border-radius: 0;
+  /* SVG с небольшими вырезами; толщина линии не масштабируется. */
+  background: url("img/rsvp-input-border.svg") center / 100% 100% no-repeat border-box;
+  color: var(--accent-secondary-color);
+  font: 400 1.6rem/1.3 var(--t-font);
+}
+
+/* На сенсорных устройствах оставляем только декоративную рамку поля. */
+@media (hover: none) and (pointer: coarse) {
+  .rsvp__control:focus-visible,
+  .rsvp__radio:focus-visible {
+    outline: none;
+  }
+}
+
+.rsvp__control::placeholder {
+  color: var(--accent-secondary-color);
+  opacity: 1;
+}
+
+.rsvp__attendance {
+  min-width: 0;
+  border: 0;
+}
+
+.rsvp__legend {
+  width: 100%;
+  padding-inline: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.rsvp__options {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.rsvp__option {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 4.4rem;
+  cursor: pointer;
+  font: 400 1.6rem/1.3 var(--t-font);
+}
+
+.rsvp__radio {
+  flex: 0 0 1.6rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--accent-secondary-color);
+  border-radius: 0.3rem;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rsvp__radio:checked {
+  background: var(--accent-secondary-color);
+  box-shadow: inset 0 0 0 2px var(--bg-color);
+}
+
+.rsvp__select-wrap {
+  position: relative;
+}
+
+.rsvp__select-wrap::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 1.8rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-right: 1px solid var(--accent-secondary-color);
+  border-bottom: 1px solid var(--accent-secondary-color);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.rsvp__select {
+  padding-right: 2.8rem;
+  appearance: none;
+}
+
+.rsvp__select:invalid {
+  color: var(--accent-secondary-color);
+}
+
+.rsvp__select option {
+  color: var(--text-color);
+  background: var(--bg-color);
+}
+
+.rsvp__select:disabled {
+  opacity: 1;
+  color: var(--accent-secondary-color);
+  -webkit-text-fill-color: var(--accent-secondary-color);
+}
+
+/* Nice Select 2: оформление в стиле анкеты, нативный select остаётся запасным. */
+.rsvp__select-wrap.is-enhanced > select,
+.rsvp__select-wrap.is-enhanced::after {
+  display: none;
+}
+
+.rsvp__select-wrap .nice-select {
+  display: flex;
+  align-items: center;
+  float: none;
+  width: 100%;
+  height: auto;
+  min-height: 4.4rem;
+  padding: 1rem 2.8rem 1rem 1.3rem;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: url("img/rsvp-input-border.svg") center / 100% 100% no-repeat border-box;
+  color: var(--accent-secondary-color);
+  font: 400 1.6rem/1.3 var(--t-font);
+  white-space: normal;
+  box-shadow: none;
+  transition: none;
+}
+
+.rsvp__select-wrap .nice-select.open {
+  z-index: 2;
+}
+
+.rsvp__select-wrap .nice-select.is-placeholder .current {
+  color: var(--accent-secondary-color);
+}
+
+.rsvp__select-wrap .nice-select::after {
+  right: 1.8rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: 0;
+  border-width: 1px;
+  border-color: var(--accent-secondary-color);
+  transform-origin: center;
+  transform: translateY(-70%) rotate(45deg);
+}
+
+.rsvp__select-wrap .nice-select.open::after {
+  transform: translateY(-30%) rotate(225deg);
+}
+
+.rsvp__select-wrap .nice-select-dropdown {
+  width: 100%;
+  max-height: 22rem;
+  margin-top: 0.6rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--accent-secondary-color);
+  border-radius: 0.4rem;
+  background: var(--bg-color);
+  box-shadow: 0 0.6rem 1.8rem rgb(56 37 38 / 8%);
+}
+
+.rsvp__select-wrap .nice-select .list {
+  margin: 0;
+  padding: 0.4rem 0;
+}
+
+.rsvp__select-wrap .nice-select .option {
+  display: flex;
+  align-items: center;
+  min-height: 4.4rem;
+  padding: 0.8rem 1.3rem;
+  font: 400 1.6rem/1.3 var(--t-font);
+  white-space: normal;
+}
+
+.rsvp__select-wrap .nice-select .option.disabled {
+  display: none;
+}
+
+.rsvp__select-wrap .nice-select .option.selected {
+  color: var(--accent-color);
+}
+
+.rsvp__select-wrap .nice-select .option:hover,
+.rsvp__select-wrap .nice-select .option.focus,
+.rsvp__select-wrap .nice-select .option.selected.focus {
+  background: rgb(218 167 85 / 15%);
+}
+
+.rsvp__submit {
+  align-self: center;
+  max-width: 100%;
+  margin-top: 1rem;
+}
+
+.rsvp__submit:disabled,
+.contacts__button:disabled {
+  cursor: default;
+}
+
+/* --- Связь с гостями --- */
+.contacts {
+  --contacts-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  position: relative;
+  padding: 6rem 0;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.contacts__art {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  height: 100%;
+  /* Боковой выход обрезаем, верхний сохраняем. */
+  clip-path: inset(-100vmax 0 0 0);
+  pointer-events: none;
+}
+
+.contacts__container {
+  z-index: 1;
+}
+
+.contacts__flowers {
+  position: absolute;
+  top: 0;
+  width: auto;
+  max-width: none;
+  height: 100%;
+}
+
+.contacts__flowers--left {
+  left: calc(-1.6 * var(--contacts-unit));
+  transform: scaleX(-1);
+}
+
+.contacts__flowers--right {
+  right: calc(-1.6 * var(--contacts-unit));
+}
+
+.contacts__text {
+  width: 100%;
+  max-width: 30rem;
+  margin-top: 1rem;
+  font-size: var(--text-size);
+  line-height: 1.4;
+}
+
+.contacts__button {
+  max-width: 100%;
+  margin-top: 1rem;
+}
+
+/* --- До нашей встречи --- */
+.countdown {
+  --countdown-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  position: relative;
+  container-type: inline-size;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.countdown__arch,
+.countdown__decor {
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.countdown__arch {
+  position: relative;
+  left: 50%;
+  width: calc(54 * var(--decor-unit));
+  max-width: none;
+  transform: translateX(-50%);
+}
+
+.countdown__container {
+  max-width: 44rem;
+  padding-inline: calc(2 * var(--countdown-unit));
+}
+
+.countdown__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.countdown__title {
+  color: var(--accent-color);
+  font-size: calc(3.6 * var(--countdown-unit));
+  line-height: 1.1;
+}
+
+.countdown__divider {
+  width: 9rem;
+  height: 3rem;
+  object-fit: contain;
+}
+
+.countdown__timer {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(2.4 * var(--countdown-unit));
+  width: 100%;
+  max-width: calc(33.3 * var(--countdown-unit));
+  margin-top: 1rem;
+  color: var(--accent-color);
+}
+
+.countdown__unit {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0.5rem 0.2rem;
+  background: url("img/countdown-frame.svg") center / 100% 100% no-repeat;
+}
+
+.countdown__value {
+  font: 400 calc(2.8 * var(--countdown-unit))/1 var(--t-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown__digit {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+}
+
+.countdown__label {
+  font: 400 calc(1.2 * var(--countdown-unit))/1.2 var(--t-font);
+}
+
+.countdown__decor {
+  margin-top: calc(0.9 * var(--countdown-unit));
+}
+
+/* Смена цифр как в приглашении Артёма и Анастасии. */
+@keyframes countdown-tick {
+  from {
+    opacity: 0;
+    translate: 0 -0.6rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.countdown__digit.is-tick {
+  animation: countdown-tick 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown__digit.is-tick {
+    animation: none;
+  }
+}
+
 /* --- Анимации и уменьшенное движение --- */
 @media (prefers-reduced-motion: reduce) {
   html {

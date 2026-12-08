@@ -25,11 +25,18 @@
       archLayer.style.height = `${inviteRect.height}px`;
     }
     const unit = parseFloat(getComputedStyle(castle).width) / 63;
+    const date = hero.querySelector('.hero__date');
+    const textUnit = date ? parseFloat(getComputedStyle(date).fontSize) / 2.4 : unit;
+    const belowDate = date
+      ? date.getBoundingClientRect().bottom - pageRect.top + 6 * textUnit
+      : heroRect.top - pageRect.top + 48 * textUnit;
     geometry = {
       startScroll: heroRect.top + window.scrollY,
       endScroll: inviteRect.top + window.scrollY,
-      startX: heroRect.left - pageRect.left + heroRect.width - 53 * unit,
-      startY: heroRect.bottom - pageRect.top - 43 * unit,
+      // Крупный замок уходит вправо/вниз; левый срез остаётся за экраном.
+      startX: heroRect.left - pageRect.left + heroRect.width - 45 * unit,
+      startY: Math.max(heroRect.bottom - pageRect.top - 33 * unit, belowDate),
+      startClipBottom: Math.max(0, inviteRect.bottom - heroRect.bottom),
       endX: inviteRect.left - pageRect.left + (inviteRect.width - 114.1 * unit) / 2,
       // Высота замка 760px, нижние 120px выходят за край invite.
       endY: inviteRect.bottom - pageRect.top - (76 - 12) * unit,
@@ -47,7 +54,8 @@
     const eased = progress * progress * (3 - 2 * progress);
     const p = reducedMotion.matches ? (progress >= 1 ? 1 : 0) : eased;
     const mix = (start, end) => start + (end - start) * p;
-    hero.style.setProperty('--hero-decor-opacity', String(1 - p));
+    hero.style.setProperty('--hero-decor-progress', String(p));
+    scene.style.setProperty('--castle-bottom-clip', `${mix(geometry.startClipBottom, 0)}px`);
     castle.style.setProperty('--castle-x', `${mix(geometry.startX, geometry.endX)}px`);
     castle.style.setProperty('--castle-y', `${mix(geometry.startY, geometry.endY)}px`);
     castle.style.setProperty('--castle-scale-x', String(mix(1, 1141 / 630)));
@@ -247,4 +255,138 @@
   window.addEventListener('load', measure, { once: true });
   measure();
   loadPath();
+})();
+
+/* ===== Дресс-код: палитра выплывает из-за девушки один раз ===== */
+(() => {
+  const scene = document.querySelector('[data-dresscode-scene]');
+  if (!scene) return;
+  const girl = scene.querySelector('.dresscode__girl');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!girl || reducedMotion.matches || !('IntersectionObserver' in window)) return;
+  let observer;
+
+  function prepare() {
+    if (reducedMotion.matches || !girl.naturalWidth) return;
+    observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      scene.classList.add('is-visible');
+      observer.disconnect();
+    }, { threshold: 0.25, rootMargin: '0px 0px -10% 0px' });
+    scene.classList.add('is-palette-ready');
+    observer.observe(scene);
+  }
+
+  // Собираем палитру за фигурой только после успешной загрузки девушки.
+  if (girl.complete) prepare();
+  else girl.addEventListener('load', prepare, { once: true });
+
+  reducedMotion.addEventListener('change', () => {
+    if (!reducedMotion.matches) return;
+    observer?.disconnect();
+    scene.classList.remove('is-palette-ready');
+  });
+})();
+
+/* ===== Анкета: Nice Select 2 для выбора напитка ===== */
+(() => {
+  const select = document.querySelector('#rsvp-drink');
+  if (!select || !window.NiceSelect) return;
+  const instance = window.NiceSelect.bind(select, {
+    searchable: false,
+    placeholder: 'Выберите напиток',
+  });
+  select.parentElement.classList.add('is-enhanced');
+
+  function sync() {
+    instance.dropdown.classList.toggle('is-placeholder', !select.value);
+    instance.dropdown.setAttribute('aria-labelledby', 'rsvp-drink-label');
+  }
+
+  select.addEventListener('change', sync);
+  select.addEventListener('invalid', event => {
+    event.preventDefault();
+    instance.dropdown.focus();
+    if (!instance.dropdown.classList.contains('open')) instance.dropdown.click();
+  });
+  document.querySelector('label[for="rsvp-drink"]').addEventListener('click', event => {
+    event.preventDefault();
+    instance.dropdown.focus();
+    if (!instance.dropdown.classList.contains('open')) instance.dropdown.click();
+  });
+  select.form.addEventListener('reset', () => {
+    queueMicrotask(() => { instance.update(); sync(); });
+  });
+  sync();
+})();
+
+/* ===== Отсчёт до сбора гостей: 27 февраля 2027, 11:30 МСК ===== */
+(() => {
+  const section = document.querySelector('[data-countdown]');
+  if (!section) return;
+  const target = Date.parse(section.dataset.weddingDatetime);
+  if (!Number.isFinite(target)) return;
+  const keys = ['days', 'hours', 'minutes', 'seconds'];
+  const fields = keys.map(key => ({
+    value: section.querySelector(`[data-countdown-value="${key}"]`),
+    label: section.querySelector(`[data-countdown-label="${key}"]`),
+  }));
+  if (fields.some(field => !field.value || !field.label)) return;
+  const forms = [
+    ['день', 'дня', 'дней'],
+    ['час', 'часа', 'часов'],
+    ['минута', 'минуты', 'минут'],
+    ['секунда', 'секунды', 'секунд'],
+  ];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let interval;
+
+  function plural(value, words) {
+    const lastTwo = value % 100;
+    if (lastTwo >= 11 && lastTwo <= 14) return words[2];
+    const last = value % 10;
+    return words[last === 1 ? 0 : last >= 2 && last <= 4 ? 1 : 2];
+  }
+
+  function render(animate = true) {
+    // Всегда считаем от реального времени, включая возврат из фоновой вкладки.
+    const remaining = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+    const values = [
+      Math.floor(remaining / 86400),
+      Math.floor(remaining / 3600) % 24,
+      Math.floor(remaining / 60) % 60,
+      remaining % 60,
+    ];
+    fields.forEach((field, index) => {
+      const text = String(values[index]).padStart(2, '0');
+      if (!field.digits || field.digits.length !== text.length) {
+        field.digits = [...text].map(character => {
+          const digit = document.createElement('span');
+          digit.className = 'countdown__digit';
+          digit.textContent = character;
+          return digit;
+        });
+        field.value.replaceChildren(...field.digits);
+      }
+      field.digits.forEach((digit, position) => {
+        if (digit.textContent === text[position]) return;
+        digit.textContent = text[position];
+        digit.classList.remove('is-tick');
+        if (animate && !reducedMotion.matches) {
+          void digit.offsetWidth; // Перезапуск только изменившегося разряда.
+          digit.classList.add('is-tick');
+        }
+      });
+      const label = plural(values[index], forms[index]);
+      if (field.label.textContent !== label) field.label.textContent = label;
+    });
+    if (remaining === 0) clearInterval(interval);
+  }
+
+  render(false);
+  if (target > Date.now()) interval = setInterval(render, 1000);
+  window.addEventListener('pageshow', () => render(false));
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) render(false);
+  });
 })();

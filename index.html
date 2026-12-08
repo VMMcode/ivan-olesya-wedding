@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Иван и Олеся — приглашение на свадьбу</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/css/nice-select2.css">
   <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/js/nice-select2.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -34,7 +36,7 @@
           <h1 class="title hero__title" id="hero-title">Иван и Олеся</h1>
           <img class="hero__divider hero__divider--bottom" src="img/divider.webp" width="90" height="30" alt="">
           <time class="hero__date" datetime="2027-02-27">27.02.2027</time>
-          <a class="btn hero__button" href="#invite">Подтвердить присутствие</a>
+          <a class="btn hero__button" href="#rsvp">Подтвердить присутствие</a>
         </div>
       </div>
     </section>
@@ -127,6 +129,172 @@
       <img class="timeline__ribbon" src="img/timeline-ribbon-bottom.webp" alt="" loading="lazy">
     </section>
     <!-- Программа дня: конец -->
+
+    <!-- Локации: начало -->
+    <section class="location" id="location" aria-labelledby="location-title">
+      <div class="container location__container">
+        <div class="location__inner">
+          <h2 class="title location__title" id="location-title">Локации</h2>
+          <img class="location__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
+          <div class="location__cards">
+            <article class="location__card" aria-labelledby="location-registration-title">
+              <div class="location__photo-frame">
+                <img class="location__photo" src="img/location-registration.webp" alt="Дворец бракосочетания № 4" loading="lazy">
+              </div>
+              <div class="location__content">
+                <h3 class="title location__subtitle" id="location-registration-title">Регистрация брака</h3>
+                <p class="location__venue">Дворец бракосочетания № 4</p>
+                <div class="location__details">
+                  <p class="location__detail location__detail--address">Москва, Бутырская, 17</p>
+                  <p class="location__detail location__detail--time"><span>Сбор гостей: <time class="location__time" datetime="2027-02-27T11:30:00+03:00">11:30</time></span></p>
+                </div>
+                <a class="btn location__button" href="https://yandex.ru/maps/?text=Москва%2C%20Бутырская%20улица%2C%2017%2C%20Дворец%20бракосочетания%20№%204" target="_blank" rel="noopener noreferrer" aria-label="Построить маршрут до Дворца бракосочетания № 4 в Яндекс Картах">Построить маршрут</a>
+              </div>
+            </article>
+            <article class="location__card" aria-labelledby="location-celebration-title">
+              <div class="location__photo-frame">
+                <img class="location__photo" src="img/location-celebration.webp" alt="Отель Hilton Moscow Leningradskaya" loading="lazy">
+              </div>
+              <div class="location__content">
+                <h3 class="title location__subtitle" id="location-celebration-title">Празднование</h3>
+                <p class="location__venue">Hilton Moscow Leningradskaya 5*</p>
+                <div class="location__details">
+                  <p class="location__detail location__detail--address">Москва, Каланчёвская ул., 21/40</p>
+                  <p class="location__detail location__detail--time"><span>Сбор гостей: <time class="location__time" datetime="2027-02-27T13:00:00+03:00">13:00</time></span></p>
+                </div>
+                <a class="btn location__button" href="https://yandex.ru/maps/org/khilton_moskva_leningradskaya/1118420659/" target="_blank" rel="noopener noreferrer" aria-label="Построить маршрут до Hilton Moscow Leningradskaya в Яндекс Картах">Построить маршрут</a>
+              </div>
+            </article>
+          </div>
+          <img class="location__flowers-bottom" src="img/location-flowers-bottom.webp" alt="" loading="lazy">
+        </div>
+      </div>
+    </section>
+    <!-- Локации: конец -->
+
+    <!-- Дресс-код: начало -->
+    <section class="dresscode" id="dresscode" aria-labelledby="dresscode-title">
+      <div class="container dresscode__container">
+        <div class="dresscode__inner">
+          <h2 class="title dresscode__title" id="dresscode-title">Дресс-код</h2>
+          <img class="dresscode__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
+          <p class="text dresscode__text">Мы очень ждём и с удовольствием готовимся к этому незабываемому дню! Поддержите нас вашими улыбками и объятиями, а также красивыми нарядами в палитре торжества:</p>
+          <div class="dresscode__scene" data-dresscode-scene>
+            <ul class="dresscode__palette" role="list" aria-label="Рекомендуемые цвета нарядов">
+              <li class="dresscode__swatch dresscode__swatch--gray" aria-label="Серый"></li>
+              <li class="dresscode__swatch dresscode__swatch--light-blue" aria-label="Голубой"></li>
+              <li class="dresscode__swatch dresscode__swatch--beige" aria-label="Бежевый"></li>
+              <li class="dresscode__swatch dresscode__swatch--brown" aria-label="Коричневый"></li>
+              <li class="dresscode__swatch dresscode__swatch--navy" aria-label="Тёмно-синий"></li>
+              <li class="dresscode__swatch dresscode__swatch--green" aria-label="Зелёный"></li>
+            </ul>
+            <img class="dresscode__girl" src="img/dresscode-girl.webp" alt="" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Дресс-код: конец -->
+
+    <!-- Анкета гостя: начало -->
+    <section class="rsvp" id="rsvp" aria-labelledby="rsvp-title" tabindex="-1">
+      <div class="rsvp__art" aria-hidden="true">
+        <img class="rsvp__flowers" src="img/location-flowers-top.webp" alt="" loading="lazy">
+      </div>
+      <div class="container rsvp__container">
+        <div class="rsvp__inner">
+          <h2 class="title rsvp__title" id="rsvp-title">Анкета гостя</h2>
+          <img class="rsvp__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
+          <form class="rsvp__form" method="post" data-rsvp-form>
+            <div class="rsvp__field">
+              <label class="rsvp__label" for="rsvp-name">Ваши имя и фамилия</label>
+              <input class="rsvp__control" id="rsvp-name" name="name" type="text" placeholder="Иван Иванов" autocomplete="name" maxlength="120" required>
+            </div>
+            <fieldset class="rsvp__attendance">
+              <legend class="rsvp__legend">Подтверждение присутствия</legend>
+              <div class="rsvp__options">
+                <label class="rsvp__option">
+                  <input class="rsvp__radio" type="radio" name="attendance" value="yes" required>
+                  <span>С радостью приду</span>
+                </label>
+                <label class="rsvp__option">
+                  <input class="rsvp__radio" type="radio" name="attendance" value="no" required>
+                  <span>К сожалению, не смогу</span>
+                </label>
+              </div>
+            </fieldset>
+            <div class="rsvp__field">
+              <label class="rsvp__label" id="rsvp-drink-label" for="rsvp-drink">Предпочтения по напиткам</label>
+              <div class="rsvp__select-wrap">
+                <select class="rsvp__control rsvp__select" id="rsvp-drink" name="drink" required>
+                  <option value="" selected disabled>Выберите напиток</option>
+                  <option value="sparkling-wine">Шампанское / игристое</option>
+                  <option value="white-wine">Белое вино</option>
+                  <option value="red-wine">Красное вино</option>
+                  <option value="beer">Пиво</option>
+                  <option value="vodka">Водка</option>
+                  <option value="whisky">Виски</option>
+                  <option value="cognac">Коньяк</option>
+                  <option value="non-alcoholic">Безалкогольные напитки</option>
+                </select>
+              </div>
+            </div>
+            <!-- Включить после подключения сохранения ответов. -->
+            <button class="btn rsvp__submit" type="submit" disabled>Отправить ответ</button>
+          </form>
+        </div>
+      </div>
+    </section>
+    <!-- Анкета гостя: конец -->
+
+    <!-- Связь с гостями: начало -->
+    <section class="contacts" aria-labelledby="contacts-title">
+      <div class="contacts__art" aria-hidden="true">
+        <img class="contacts__flowers contacts__flowers--left" src="img/contacts-top-flowers.webp" width="262" height="1410" alt="">
+        <img class="contacts__flowers contacts__flowers--right" src="img/contacts-top-flowers.webp" width="262" height="1410" alt="">
+      </div>
+      <div class="container contacts__container">
+        <div class="contacts__inner">
+          <h2 class="title contacts__title" id="contacts-title">Будем на связи</h2>
+          <img class="contacts__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
+          <p class="text contacts__text">Общий чат гостей для общения и счастливых кадров нашего дня</p>
+          <!-- Заменить кнопкой-ссылкой после получения адреса общего чата. -->
+          <button class="btn contacts__button" type="button" disabled>Перейти в чат</button>
+        </div>
+      </div>
+    </section>
+    <!-- Связь с гостями: конец -->
+
+
+    <!-- До нашей встречи: начало -->
+    <section class="countdown" id="countdown" aria-labelledby="countdown-title" data-countdown data-wedding-datetime="2027-02-27T11:30:00+03:00">
+      <img class="countdown__arch" src="img/countdown-arch.webp" width="393" height="380" alt="" loading="lazy">
+      <div class="container countdown__container">
+        <div class="countdown__inner">
+          <h2 class="title countdown__title" id="countdown-title">До нашей встречи осталось</h2>
+          <img class="countdown__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
+          <div class="countdown__timer" role="timer" aria-live="off" aria-label="Время до встречи 27 февраля 2027 года в 11:30 по московскому времени">
+            <div class="countdown__unit">
+              <span class="countdown__value" data-countdown-value="days">—</span>
+              <span class="countdown__label" data-countdown-label="days">дней</span>
+            </div>
+            <div class="countdown__unit">
+              <span class="countdown__value" data-countdown-value="hours">—</span>
+              <span class="countdown__label" data-countdown-label="hours">часов</span>
+            </div>
+            <div class="countdown__unit">
+              <span class="countdown__value" data-countdown-value="minutes">—</span>
+              <span class="countdown__label" data-countdown-label="minutes">минут</span>
+            </div>
+            <div class="countdown__unit">
+              <span class="countdown__value" data-countdown-value="seconds">—</span>
+              <span class="countdown__label" data-countdown-label="seconds">секунд</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <img class="countdown__decor" src="img/countdown-decor-bottom.webp" width="393" height="285" alt="" loading="lazy">
+    </section>
+    <!-- До нашей встречи: конец -->
   </main>
 </body>
 </html>
