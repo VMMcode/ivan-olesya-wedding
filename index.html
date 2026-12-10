@@ -5,11 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Иван и Олеся — приглашение на свадьбу</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/css/nice-select2.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261210-envelope-1">
   <script src="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/js/nice-select2.js" defer></script>
-  <script src="script.js" defer></script>
+  <script src="script.js?v=20261210-envelope-1" defer></script>
+  <link rel="preload" as="image" href="img/envelope-poster.webp">
 </head>
 <body>
+  <!-- Конверт: без JavaScript приглашение сразу доступно. -->
+  <div class="envelope" data-envelope role="dialog" aria-modal="true" aria-label="Открыть свадебное приглашение" hidden>
+    <div class="envelope__stage">
+      <video class="envelope__video" data-envelope-video src="img/envelope-open.mp4" poster="img/envelope-poster.webp" preload="auto" muted playsinline webkit-playsinline disablepictureinpicture aria-hidden="true"></video>
+      <button class="envelope__button" type="button" data-envelope-open>
+        <span class="envelope__label">Нажми, чтоб открыть приглашение</span>
+      </button>
+      <button class="envelope__skip" type="button" data-envelope-skip hidden>Пропустить</button>
+    </div>
+  </div>
+
   <main class="page">
     <!-- Арка: нижний декоративный слой обеих секций. -->
     <div class="invite__art" aria-hidden="true">
@@ -33,7 +45,7 @@
         <div class="hero__inner">
           <p class="hero__subtitle"><span class="hero__subtitle-accent">Приглашение</span><span>на нашу свадьбу</span></p>
           <img class="hero__divider hero__divider--top" src="img/divider.webp" width="90" height="30" alt="">
-          <h1 class="title hero__title" id="hero-title">Иван и Олеся</h1>
+          <h1 class="title hero__title" id="hero-title" tabindex="-1">Иван и Олеся</h1>
           <img class="hero__divider hero__divider--bottom" src="img/divider.webp" width="90" height="30" alt="">
           <time class="hero__date" datetime="2027-02-27">27.02.2027</time>
           <a class="btn hero__button" href="#rsvp">Подтвердить присутствие</a>

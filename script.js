@@ -1,5 +1,104 @@
 'use strict';
 
+/* --- Видео конверта: запуск по нажатию и раскрытие приглашения --- */
+(() => {
+  const envelope = document.querySelector('[data-envelope]');
+  const page = document.querySelector('.page');
+  const video = envelope?.querySelector('[data-envelope-video]');
+  const openButton = envelope?.querySelector('[data-envelope-open]');
+  const skipButton = envelope?.querySelector('[data-envelope-skip]');
+  if (!envelope || !page || !video || !openButton || !skipButton) return;
+  const root = document.documentElement;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let opening = false;
+  let leaving = false;
+  let watchdog;
+  let finishTimer;
+  let progressFrame;
+
+  function finish() {
+    if (envelope.hidden) return;
+    window.clearTimeout(finishTimer);
+    video.pause();
+    envelope.hidden = true;
+    page.inert = false;
+    page.removeAttribute('aria-hidden');
+    root.classList.remove('is-envelope-open', 'is-invitation-revealing');
+    document.getElementById('hero-title')?.focus({ preventScroll: true });
+  }
+
+  function reveal() {
+    if (leaving) return;
+    leaving = true;
+    window.clearTimeout(watchdog);
+    window.cancelAnimationFrame(progressFrame);
+    root.classList.add('is-invitation-revealing');
+    envelope.classList.add('is-leaving');
+    // Анимации первого экрана начинаются вместе с появлением сайта.
+    document.dispatchEvent(new Event('invitation:reveal'));
+    if (motion.matches) finish();
+    else finishTimer = window.setTimeout(finish, 1300);
+  }
+
+  function armWatchdog(delay = 8000) {
+    window.clearTimeout(watchdog);
+    watchdog = window.setTimeout(reveal, delay);
+  }
+
+  function checkProgress() {
+    if (!opening || leaving) return;
+    // Светлый центр нового пятисекундного ролика раскрывается к 3.9 с.
+    if (video.currentTime >= 3.9) reveal();
+    else progressFrame = window.requestAnimationFrame(checkProgress);
+  }
+
+  openButton.addEventListener('click', () => {
+    if (opening || leaving) return;
+    opening = true;
+    openButton.disabled = true;
+    skipButton.hidden = false;
+    skipButton.focus({ preventScroll: true });
+    if (motion.matches || video.error) return reveal();
+    video.muted = true;
+    armWatchdog(12000);
+    try {
+      const playback = video.play();
+      if (playback) playback.catch(reveal);
+      checkProgress();
+    } catch { reveal(); }
+  });
+  skipButton.addEventListener('click', reveal);
+  video.addEventListener('timeupdate', () => {
+    if (!opening || leaving) return;
+    armWatchdog();
+    if (video.currentTime >= 3.9) reveal();
+  });
+  video.addEventListener('playing', () => { if (opening && !leaving) armWatchdog(); });
+  video.addEventListener('waiting', () => { if (opening && !leaving) armWatchdog(); });
+  video.addEventListener('stalled', () => { if (opening && !leaving) armWatchdog(); });
+  video.addEventListener('ended', () => { if (opening) reveal(); });
+  video.addEventListener('error', () => { if (opening) reveal(); });
+  envelope.addEventListener('transitionend', event => {
+    if (leaving && event.target === envelope && event.propertyName === 'opacity') finish();
+  });
+  envelope.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); reveal(); }
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      (opening ? skipButton : openButton).focus({ preventScroll: true });
+    }
+  });
+  motion.addEventListener('change', () => { if (motion.matches && opening) reveal(); });
+  video.defaultMuted = true;
+  video.muted = true;
+  page.inert = true;
+  page.setAttribute('aria-hidden', 'true');
+  root.classList.add('is-envelope-open');
+  envelope.hidden = false;
+  openButton.focus({ preventScroll: true });
+})();
+
+
 /* ===== Переход замка между первым экраном и приглашением ===== */
 (() => {
   const page = document.querySelector('.page');
