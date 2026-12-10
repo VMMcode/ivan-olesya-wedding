@@ -1392,6 +1392,11 @@ button {
 /* --- Видео конверта поверх готового первого экрана --- */
 html.is-envelope-open,
 html.is-envelope-open body { overflow: hidden; }
+/* Fallback для Safari без scrollbar-gutter: тот же отступ у сайта и видео. */
+@supports not (scrollbar-gutter: stable) {
+  html.is-envelope-open body,
+  .is-envelope-open .envelope { padding-right: var(--envelope-scrollbar-width, 0px); }
+}
 .is-envelope-open .page { pointer-events: none; }
 .envelope {
   position: fixed;

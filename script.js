@@ -24,6 +24,7 @@
     page.inert = false;
     page.removeAttribute('aria-hidden');
     root.classList.remove('is-envelope-open', 'is-invitation-revealing');
+    root.style.removeProperty('--envelope-scrollbar-width');
     document.getElementById('hero-title')?.focus({ preventScroll: true });
   }
 
@@ -91,6 +92,11 @@
   motion.addEventListener('change', () => { if (motion.matches && opening) reveal(); });
   video.defaultMuted = true;
   video.muted = true;
+  // В старых браузерах сохраняем место исчезающего скроллбара вручную.
+  if (!window.CSS?.supports('scrollbar-gutter: stable')) {
+    const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
+    root.style.setProperty('--envelope-scrollbar-width', `${scrollbarWidth}px`);
+  }
   page.inert = true;
   page.setAttribute('aria-hidden', 'true');
   root.classList.add('is-envelope-open');
