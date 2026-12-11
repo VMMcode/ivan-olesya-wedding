@@ -88,7 +88,7 @@ button {
 .container {
   position: relative;
   width: 100%;
-  max-width: clamp(32rem, 90vw, 44rem);
+  max-width: min(100%, 44rem);
   margin: 0 auto;
   padding: 0 clamp(1.6rem, 4vw, 2rem);
 }
@@ -102,6 +102,8 @@ button {
   margin-inline: auto;
   background: var(--bg-color);
   isolation: isolate;
+  overflow: hidden; /* запасной вариант для браузеров без overflow: clip */
+  overflow: clip;
 }
 
 /* --- Общие компоненты --- */
@@ -115,178 +117,128 @@ button {
   font-family: var(--t-font);
 }
 
-/* --- Переход замка между секциями --- */
-.castle-scene {
-  height: 100%;
-  --scene-unit: clamp(0.916030534rem, 2.544529262cqw, 1.302798982rem);
+/* --- Первый экран: цельная украшенная открытка --- */
+.hero {
+  position: relative;
+  z-index: 1;
+  container-type: inline-size;
+  isolation: isolate;
+  height: 100vh;
+  height: 100svh;
+  /* Масштаб текста учитывает обе оси; ткань и цветы сохраняют ширину. */
+  --hero-unit: min(2.544529262cqw, 1.33svh, 1.302798982rem);
+  color: var(--accent-color);
+}
+.hero__art {
   position: absolute;
   z-index: 0;
   inset: 0;
-  bottom: auto;
   overflow: hidden;
-  /* Начальный выход замка вниз скрыт hero; обрезка раскрывается при переходе. */
-  clip-path: inset(0 0 var(--castle-bottom-clip, calc(100% - 100svh)) 0);
   pointer-events: none;
-  /* Замок растворяется на последних 140px перед нижним краем invite. */
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    #000 calc(100% - 14 * var(--scene-unit)),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    #000 calc(100% - 14 * var(--scene-unit)),
-    transparent 100%
-  );
+  background:
+    radial-gradient(ellipse at 50% 38%, #fffaf0 0%, transparent 65%),
+    radial-gradient(ellipse at 0% 50%, rgb(183 118 48 / 12%), transparent 58%),
+    var(--bg-color);
 }
-
-/* Без JS замок остаётся на исходном месте первого экрана. */
-.castle-scene__image {
+.hero__art::after {
+  content: "";
   position: absolute;
-  top: max(
-    calc(100svh - 33 * var(--scene-unit)),
-    clamp(43.969465632rem, 122.13740458cqw, 48rem)
-  );
-  left: calc(100% - 45 * var(--scene-unit));
-  width: calc(63 * var(--scene-unit));
-  height: calc(42 * var(--scene-unit));
-  max-width: none;
-  transform-origin: 0 0;
-}
-
-.castle-scene.is-ready .castle-scene__image {
-  top: 0;
-  left: 0;
-  transform: translate(var(--castle-x), var(--castle-y))
-    scale(var(--castle-scale-x), var(--castle-scale-y));
-}
-/* --- Первый экран --- */
-.hero {
   z-index: 1;
-  /* 1 единица = 10px при 393px, пропорционально уменьшается до 360px. */
-  --hero-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
-  /* Сдвигаем всю верхнюю композицию за экран, сохраняя её масштаб. */
-  --hero-top-shift: max(0rem, calc(15 * var(--decor-unit) - 11 * var(--hero-unit)));
-  position: relative;
-  height: 100svh;
-  container-type: inline-size;
-  isolation: isolate;
-  color: var(--accent-color);
-}
-
-.hero__art {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  overflow-x: clip;
-  overflow-y: visible;
-  /* Обрезаем верх и бока, оставляя декору выход вниз. */
-  clip-path: inset(0 0 -100vmax 0);
+  inset: 12% 1.4rem 3.4%;
+  border: 1.6rem solid transparent;
+  border-image: url("img/border.svg") 16 / 1 / 0 stretch;
   pointer-events: none;
 }
-
-/* Размеры из фрейма 393px; экспорт файлов не задаёт размер вёрстки. */
-.hero__decor {
+.hero__decor { position: absolute; max-width: none; height: auto; }
+.hero__fabric-top {
+  z-index: 3;
+  width: 132%;
+  top: -5.5%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.hero__envelope-flap {
+  z-index: 4;
+  width: 106%;
+  top: -2%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.hero__wax-seal {
+  z-index: 5;
+  width: min(28cqw, 15.6svh);
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 .4rem .35rem rgb(63 12 16 / 22%));
+}
+.hero__castle {
   position: absolute;
+  z-index: 1;
+  top: 49%;
+  right: -15%;
+  width: 119%;
+  height: 43%;
   max-width: none;
+  object-fit: cover;
+  object-position: 64% 57%;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 85%, transparent);
+  mask-image: linear-gradient(transparent, #000 14%, #000 85%, transparent);
+}
+.hero__fabric-bottom {
+  z-index: 3;
+  right: -14%;
+  bottom: -3%;
+  width: 126%;
   height: auto;
 }
-
-.hero__fabric-top {
-  z-index: 2;
-  width: calc(50.5 * var(--decor-unit));
-  top: calc(-4 * var(--decor-unit) - var(--hero-top-shift));
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.hero__envelope-flap {
-  width: calc(39.3 * var(--decor-unit));
-  z-index: 3;
-  top: calc(-1 * var(--hero-top-shift));
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.hero__wax-seal {
-  z-index: 4;
-  width: calc(10 * var(--decor-unit));
-  top: calc(5 * var(--decor-unit) - var(--hero-top-shift));
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.hero__fabric-bottom {
-  z-index: 2;
-  right: calc(-8 * var(--decor-unit));
-  bottom: calc(-5 * var(--decor-unit));
-  width: calc(44.4 * var(--decor-unit));
-  height: calc(22.2 * var(--decor-unit));
-}
-
 .hero__flowers {
-  z-index: 3;
-  left: calc(-7 * var(--decor-unit));
-  bottom: calc(-7 * var(--decor-unit));
-  width: calc(31.5 * var(--decor-unit));
-  height: calc(31.5 * var(--decor-unit));
+  z-index: 4;
+  left: -20%;
+  bottom: -5%;
+  width: 88%;
+  height: auto;
 }
-
 .hero__container {
-  padding-inline: calc(1.6 * var(--hero-unit));
+  z-index: 2;
   height: 100%;
-  max-width: 44rem;
+  max-width: none;
+  padding-inline: 1.6rem;
 }
-
 .hero__inner {
+  position: absolute;
+  inset: 25% 1.6rem 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--hero-unit);
-  height: 100%;
-  padding-block: calc(13 * var(--hero-unit)) calc(6 * var(--hero-unit));
+  gap: calc(.3 * var(--hero-unit));
   text-align: center;
 }
-
-.hero__inner > * {
-  flex-shrink: 0;
-}
-
+.hero__inner > * { flex-shrink: 0; }
 .hero__subtitle {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font: 400 calc(3.6 * var(--hero-unit))/1 var(--h-font);
+  font: 400 calc(3.6 * var(--hero-unit))/.94 var(--h-font);
 }
-
 .hero__subtitle-accent {
-  margin-right: calc(0.6 * var(--hero-unit));
+  margin-right: calc(.6 * var(--hero-unit));
   font-size: calc(5.6 * var(--hero-unit));
 }
-
 .hero__divider {
-  width: 9rem;
-  height: 3rem;
+  width: calc(8 * var(--hero-unit));
+  height: calc(1.7 * var(--hero-unit));
   object-fit: contain;
-  align-self: center;
 }
-
-.hero__divider--top {
-  margin-bottom: auto;
-}
-
 .hero__title {
-  font-size: calc(6.8 * var(--hero-unit));
-  line-height: 1;
+  max-width: 100%;
+  font-size: calc(6.6 * var(--hero-unit));
+  line-height: 1.08;
+  white-space: nowrap;
 }
-
-.hero__divider--bottom {
-  margin-top: auto;
-}
-
 .hero__date {
-  font: italic 400 calc(2.4 * var(--hero-unit))/1.2 var(--t-font);
+  font: italic 400 calc(2.4 * var(--hero-unit))/1.3 var(--t-font);
+  margin-top: calc(.2 * var(--hero-unit));
 }
 
 .btn {
@@ -315,116 +267,115 @@ button {
 }
 
 .hero__button {
-  --btn-font-size: calc(1.5 * var(--hero-unit));
-  --btn-padding: calc(1.6 * var(--hero-unit)) calc(2.4 * var(--hero-unit));
+  /* Сохраняем согласованные оформление и размеры кнопки. */
+  --hero-button-unit: clamp(.916030534rem, 2.544529262cqw, 1rem);
+  --btn-font-size: calc(1.5 * var(--hero-button-unit));
+  --btn-padding: calc(1.6 * var(--hero-button-unit)) calc(2.4 * var(--hero-button-unit));
+  position: absolute;
+  bottom: max(7svh, env(safe-area-inset-bottom));
   max-width: 100%;
-  /* Резерв под замок с уменьшением отступа на невысоких экранах. */
-  margin-top: clamp(
-    0rem,
-    calc(100svh - 55 * var(--hero-unit)),
-    calc(30 * var(--hero-unit))
-  );
+  margin: 0;
 }
-
-/* Декор раздвигается синхронно с замком и возвращается при скролле вверх. */
-.hero__flowers {
-  transform: translateX(calc(-100% * var(--hero-decor-progress, 0)));
+/* На широком невысоком экране сохраняется видимый крупный верхний декор. */
+@media (max-aspect-ratio: 3/5) {
+  .hero__castle { top: 48%; height: 44%; }
+  .hero__flowers { bottom: -2%; }
 }
-
-.hero__fabric-bottom {
-  transform: translateX(calc(100% * var(--hero-decor-progress, 0)));
+@media (min-aspect-ratio: 4/5) {
+  .hero__fabric-top { top: -18%; }
+  .hero__envelope-flap { top: -9%; width: 95%; }
+  .hero__wax-seal { top: 5%; }
+  .hero__inner { top: 24%; }
+  .hero__flowers { width: 66%; bottom: -16%; }
+  .hero__fabric-bottom { width: 100%; bottom: -17%; }
 }
-/* --- Приглашение --- */
+/* --- Приглашение: арка и неподвижная пара --- */
 .invite {
-  overflow: hidden;
-  --invite-unit: clamp(0.916030534rem, 2.544529262cqw, 1.302798982rem);
+  --invite-unit: clamp(.8rem, 2.544529262cqw, 1.302798982rem);
   position: relative;
-  z-index: 1;
-  padding: var(--tb-padding);
-  padding-top: 18rem;
+  z-index: 2;
   container-type: inline-size;
   isolation: isolate;
-  margin-top: 2rem;
-  margin-bottom: 1rem;
+  padding: calc(13 * var(--invite-unit)) 0 0;
+  margin: 0;
 }
-
-/* Резервируем видимую часть иллюстрации в обычном потоке. */
-.invite::after {
-  content: "";
-  display: block;
-  height: calc(42.4 * var(--invite-unit));
-  margin-top: 1rem;
+.invite__art {
+  position: absolute;
+  z-index: -1;
+  inset: calc(1.5 * var(--invite-unit)) 0 0;
+  overflow: hidden;
+  pointer-events: none;
 }
-
+.invite__arch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 112%;
+  height: auto;
+  max-width: none;
+  transform: translateX(-50%);
+}
 .invite__inner {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1rem;
+  padding-inline: .8rem;
   text-align: center;
 }
-
 .invite__title {
   color: var(--accent-color);
-  font-size: clamp(4.3969rem, 12.2137cqw, 4.8rem);
-  line-height: 0.9;
+  font-size: clamp(4rem, 11.6cqw, 5.2rem);
+  line-height: 1.05;
 }
-
-.invite__divider {
-  flex-shrink: 0;
-  width: 9rem;
-  height: 3rem;
-  object-fit: contain;
-}
-
+.invite__divider { width: 9rem; height: 2rem; object-fit: contain; }
 .invite__text {
-  max-width: 90%;
-  margin-top: 1rem;
-  font-size: var(--text-size);
+  max-width: 31rem;
+  margin-top: .6rem;
+  font-size: 1.6rem;
+  line-height: 1.6;
   text-align: center;
 }
-
-/* Арка лежит под обеими секциями, ниже общего слоя замка. */
-.invite__art {
-  --invite-unit: clamp(0.916030534rem, 2.544529262cqw, 1.302798982rem);
-  position: absolute;
-  z-index: -1;
-  top: calc(100svh + 2rem);
-  left: 0;
-  right: 0;
-  height: calc(100% - 100svh - 2rem);
+.invite__portrait {
+  position: relative;
+  width: 100%;
+  height: calc(41 * var(--invite-unit));
+  margin-top: 1.6rem;
   overflow: hidden;
-  pointer-events: none;
 }
-
-.invite__arch {
-  position: absolute;
-  top: 0;
-  right: calc(-2 * var(--invite-unit));
-  width: calc(44 * var(--invite-unit));
-  height: calc(78 * var(--invite-unit));
-  max-width: none;
-}
-
 .invite__couple {
   position: absolute;
-  bottom: calc(-8 * var(--invite-unit));
+  top: 0;
   left: 50%;
-  width: calc(39.3 * var(--invite-unit));
-  height: calc(50.4 * var(--invite-unit));
+  width: 89%;
+  height: auto;
   max-width: none;
   transform: translateX(-50%);
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    #000 calc(100% - 22 * var(--invite-unit)),
-    transparent calc(100% - 8 * var(--invite-unit))
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    #000 calc(100% - 22 * var(--invite-unit)),
-    transparent calc(100% - 8 * var(--invite-unit))
-  );
+}
+.invite__transition {
+  position: relative;
+  z-index: 3;
+  height: calc(14 * var(--invite-unit));
+  margin-top: calc(-10 * var(--invite-unit));
+  pointer-events: none;
+}
+.invite__drape {
+  position: absolute;
+  width: 125%;
+  height: auto;
+  max-width: none;
+  right: -17%;
+  bottom: 0;
+}
+.invite__garland {
+  position: absolute;
+  width: 104%;
+  max-width: none;
+  height: auto;
+  left: -5%;
+  bottom: calc(-2.2 * var(--invite-unit));
+  transform: scaleX(-1);
 }
 
 /* --- Программа дня --- */
@@ -579,19 +530,6 @@ button {
   max-width: 34rem;
   margin-inline: auto;
   font: 400 1.4rem/1.2 var(--t-font);
-}
-
-/* Размеры декоративных композиций можно уточнить после добавления файлов. */
-.timeline__flowers {
-  position: absolute;
-  z-index: -1;
-  top: calc(-1 * clamp(2.7481rem, 7.6336cqw, 3rem));
-  left: 50%;
-  width: clamp(41.4962rem, 115.2672cqw, 59.016793893rem);
-  max-width: none;
-  height: auto;
-  transform: translateX(-50%);
-  pointer-events: none;
 }
 
 .timeline__ribbon {
@@ -1388,6 +1326,70 @@ button {
   }
 }
 
+
+/* --- Общий ритм открытки и читаемые центральные области --- */
+.timeline {
+  --timeline-gap: 3.4rem;
+  --timeline-column-gap: 3.8rem;
+  padding-top: 5rem;
+  background: transparent;
+}
+.timeline__container { padding-inline: clamp(2.4rem, 7cqw, 3.6rem); }
+.timeline__title, .location__title, .dresscode__title,
+.rsvp__title, .contacts__title {
+  font-size: clamp(4rem, 11.6cqw, 5.2rem);
+  line-height: 1.08;
+}
+.timeline__body { margin-block: 2.4rem; }
+.timeline__text { font-size: 1.6rem; line-height: 1.45; }
+.timeline__time { font-size: 3.8rem; line-height: 1.15; }
+.timeline__note {
+  width: 100%;
+  margin-top: 1.6rem;
+  padding: 1.6rem 1.2rem;
+  border: 1.2rem solid transparent;
+  border-image: url("img/border.svg") 16 / 1 / 0 stretch;
+  background: rgb(255 250 240 / 60%);
+}
+.timeline__note-text { font-size: 1.4rem; line-height: 1.55; }
+.timeline__ribbon { margin-top: 2.4rem; }
+.location { padding-top: 3.6rem; }
+.location__cards { gap: 3.2rem; margin-top: 2.4rem; }
+.location__card {
+  background: rgb(255 250 240 / 70%);
+  box-shadow: 0 .6rem 2rem rgb(103 61 28 / 7%);
+}
+.location__photo { aspect-ratio: 16 / 9; object-fit: cover; }
+.location__content { gap: 1.2rem; padding: 2.2rem 2rem 2.4rem; }
+.location__subtitle { font-size: clamp(3.2rem, 9cqw, 4rem); line-height: 1.12; }
+.location__venue { line-height: 1.45; }
+.location__details { gap: 1rem; }
+.location__detail { font-size: 1.5rem; line-height: 1.45; }
+.location__flowers-bottom { width: 85%; margin-top: 1.6rem; margin-bottom: -1.6rem; }
+.dresscode { padding-block: 4.8rem 3.2rem; }
+.dresscode__text { max-width: 34rem; line-height: 1.6; }
+.dresscode__scene { margin-top: 2.4rem; }
+.rsvp { padding-top: 9rem; padding-bottom: 4rem; }
+.rsvp__form { max-width: 33rem; gap: 2.4rem; margin-top: 2.4rem; }
+.rsvp__field { gap: 1rem; }
+.rsvp__control, .rsvp__select-wrap .nice-select {
+  color: var(--text-color);
+  background-color: rgb(255 250 240 / 75%);
+  min-height: 5rem;
+}
+.rsvp__control::placeholder,
+.rsvp__select-wrap .nice-select.is-placeholder .current { color: #806349; }
+.rsvp__select:invalid { color: #806349; }
+.contacts { padding-block: 5rem; }
+.contacts__inner { padding-inline: 2.4rem; }
+.contacts__text { line-height: 1.6; }
+.countdown__arch { width: 110%; }
+.countdown__inner { margin-top: 0; gap: 1.2rem; }
+.countdown__title { font-size: clamp(3.4rem, 9.5cqw, 4.4rem); line-height: 1.12; }
+.countdown__timer { gap: 1rem; max-width: 35rem; margin-top: 1.2rem; }
+.countdown__value { font-size: clamp(2.4rem, 7.1cqw, 3.4rem); }
+.countdown__label { font-size: 1.4rem; }
+.countdown__decor { margin-top: 2.4rem; }
 
 /* --- Конверт: блокировка страницы и непрозрачный фон под панелями Safari --- */
 html.is-envelope-open {

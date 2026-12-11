@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#631318">
   <title>Иван и Олеся — приглашение на свадьбу</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/css/nice-select2.css">
-  <link rel="stylesheet" href="style.css?v=20261211-frame-match-3">
+  <link rel="stylesheet" href="style.css?v=20261211-ornate-1">
   <script src="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/js/nice-select2.js" defer></script>
-  <script src="script.js?v=20261211-frame-match-3" defer></script>
+  <script src="script.js?v=20261211-ornate-1" defer></script>
   <link rel="preload" as="image" href="img/envelope-poster.webp?v=20261211-frame-match-3">
 </head>
 <body>
@@ -27,14 +27,6 @@
   </div>
 
   <main class="page">
-    <!-- Арка: нижний декоративный слой обеих секций. -->
-    <div class="invite__art" aria-hidden="true">
-      <img class="invite__arch" src="img/invite-arch.webp" alt="" loading="lazy">
-    </div>
-    <!-- Общий слой замка для перехода между секциями. -->
-    <div class="castle-scene" data-castle-scene aria-hidden="true">
-      <img class="castle-scene__image" data-castle src="img/hero-castle.webp" width="630" height="420" alt="">
-    </div>
     <!-- Первый экран: начало -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__art" aria-hidden="true">
@@ -42,6 +34,7 @@
         <img class="hero__decor hero__envelope-flap" src="img/hero-envelope-flap.webp" alt="">
         <img class="hero__decor hero__wax-seal" src="img/hero-wax-seal.webp" alt="">
 
+        <img class="hero__castle" src="img/hero-castle-clouds.png" width="1423" height="1105" alt="">
         <img class="hero__decor hero__fabric-bottom" src="img/hero-fabric-bottom.webp" alt="">
         <img class="hero__decor hero__flowers" src="img/hero-flowers.webp" alt="">
       </div>
@@ -60,6 +53,9 @@
 
     <!-- Приглашение: начало -->
     <section class="invite" id="invite" aria-labelledby="invite-title" tabindex="-1">
+      <div class="invite__art" aria-hidden="true">
+        <img class="invite__arch" src="img/invite-arch.webp" width="941" height="1672" alt="" loading="lazy">
+      </div>
 
       <div class="container">
         <div class="invite__inner">
@@ -69,13 +65,18 @@
           <p class="text invite__text">Приглашаем вас на нашу свадьбу — разделить радость, крепко обнять друг друга и сохранить в памяти счастливые мгновения этого дня.</p>
         </div>
       </div>
-      <img class="invite__couple" src="img/invite-couple.webp" alt="" loading="lazy">
+      <div class="invite__portrait" aria-hidden="true">
+        <img class="invite__couple" src="img/invite-couple.webp" width="786" height="1008" alt="" loading="lazy">
+      </div>
+      <div class="invite__transition" aria-hidden="true">
+        <img class="invite__drape" src="img/hero-fabric-bottom.webp" width="888" height="444" alt="" loading="lazy">
+        <img class="invite__garland" src="img/timeline-ribbon-bottom.webp" width="786" height="302" alt="" loading="lazy">
+      </div>
     </section>
     <!-- Приглашение: конец -->
 
     <!-- Программа дня: начало -->
     <section class="timeline" aria-labelledby="timeline-title" data-timeline>
-      <img class="timeline__flowers" src="img/timeline-flowers-top.webp" alt="" loading="lazy">
       <div class="container timeline__container">
         <div class="timeline__inner">
           <h2 class="title timeline__title" id="timeline-title">Программа дня</h2>
@@ -283,7 +284,7 @@
 
     <!-- До нашей встречи: начало -->
     <section class="countdown" id="countdown" aria-labelledby="countdown-title" data-countdown data-wedding-datetime="2027-02-27T11:30:00+03:00">
-      <img class="countdown__arch" src="img/countdown-arch.webp" width="393" height="380" alt="" loading="lazy">
+      <img class="countdown__arch" src="img/countdown-arch.webp" width="1080" height="840" alt="" loading="lazy">
       <div class="container countdown__container">
         <div class="countdown__inner">
           <h2 class="title countdown__title" id="countdown-title">До нашей встречи осталось</h2>
