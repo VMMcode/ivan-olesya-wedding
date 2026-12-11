@@ -1389,24 +1389,50 @@ button {
 }
 
 
-/* --- Видео конверта поверх готового первого экрана --- */
-html.is-envelope-open,
-html.is-envelope-open body { overflow: hidden; }
-/* Fallback для Safari без scrollbar-gutter: тот же отступ у сайта и видео. */
+/* --- Конверт: блокировка страницы и непрозрачный фон под панелями Safari --- */
+html.is-envelope-open {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #631318;
+}
+html.is-envelope-open body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #631318;
+}
 @supports not (scrollbar-gutter: stable) {
   html.is-envelope-open body,
   .is-envelope-open .envelope { padding-right: var(--envelope-scrollbar-width, 0px); }
 }
 .is-envelope-open .page { pointer-events: none; }
+.is-envelope-open:not(.is-invitation-revealing) .page { visibility: hidden; }
 .envelope {
   position: fixed;
   z-index: 100;
   inset: 0;
   display: grid;
   justify-items: center;
-  background: var(--bg-color);
+  background: #631318;
   opacity: 1;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
   transition: opacity 1.2s ease-in-out;
+}
+/* За пределами visual viewport остаётся бордовый фон, а не светлая страница. */
+.envelope::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -100lvh -100vw;
+  background: #631318;
+  pointer-events: none;
 }
 .envelope__stage {
   position: relative;
@@ -1414,13 +1440,14 @@ html.is-envelope-open body { overflow: hidden; }
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: url('img/envelope-poster.webp') center / cover no-repeat;
+  background: #631318 url('img/envelope-poster.webp?v=20261211-1') center / cover no-repeat;
 }
-.envelope__video {
+.envelope__animation {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: cover;
   object-position: center;
   pointer-events: none;
@@ -1431,13 +1458,15 @@ html.is-envelope-open body { overflow: hidden; }
   width: 100%;
   border: 0;
   background: transparent;
-  transition: opacity .35s ease;
+  transition: opacity .2s ease;
 }
 .envelope .envelope__button:disabled { opacity: 0; pointer-events: none; cursor: default; }
-.envelope__button:focus-visible { outline-offset: -.6rem; }
+.envelope__button:focus,
+.envelope__button:focus-visible { outline: none; }
+.envelope__button:focus-visible .envelope__label { text-decoration: underline; text-underline-offset: .3em; }
 .envelope__label {
   position: absolute;
-  top: 76%;
+  top: calc(76% + 20px);
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
@@ -1451,7 +1480,7 @@ html.is-envelope-open body { overflow: hidden; }
 }
 .envelope__skip {
   position: absolute;
-  right: 1.6rem;
+  right: max(1.6rem, env(safe-area-inset-right));
   bottom: max(1.6rem, env(safe-area-inset-bottom));
   min-height: 4.4rem;
   padding: .8rem 1.4rem;
@@ -1461,6 +1490,9 @@ html.is-envelope-open body { overflow: hidden; }
   color: #631318;
   font: 500 1.2rem/1.5 var(--text-font, var(--t-font, sans-serif));
 }
+.envelope__skip:focus,
+.envelope__skip:focus-visible { outline: none; }
+.envelope__skip:focus-visible { text-decoration: underline; text-underline-offset: .3em; }
 .envelope.is-leaving { opacity: 0; pointer-events: none; }
 .envelope.is-leaving .envelope__skip { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {

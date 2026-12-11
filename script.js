@@ -1,107 +1,113 @@
 'use strict';
 
-/* --- Видео конверта: запуск по нажатию и раскрытие приглашения --- */
+/* --- Конверт: кадры готового ролика без захвата аудиосессии телефона --- */
 (() => {
   const envelope = document.querySelector('[data-envelope]');
   const page = document.querySelector('.page');
-  const video = envelope?.querySelector('[data-envelope-video]');
+  const animation = envelope?.querySelector('[data-envelope-animation]');
   const openButton = envelope?.querySelector('[data-envelope-open]');
   const skipButton = envelope?.querySelector('[data-envelope-skip]');
-  if (!envelope || !page || !video || !openButton || !skipButton) return;
+  if (!envelope || !page || !animation || !openButton || !skipButton) return;
   const root = document.documentElement;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const theme = document.querySelector('meta[name="theme-color"]');
+  const scrollY = window.scrollY;
+  const controller = new AbortController();
   let opening = false;
   let leaving = false;
+  let keyboardOpening = false;
   let watchdog;
+  let revealTimer;
   let finishTimer;
-  let progressFrame;
+  let imageURL;
+
+  // Загружаем байты заранее, но не запускаем анимацию до нажатия.
+  // Воспроизведение изображения не обращается к медиаплееру и аудиосессии.
+  const prepared = motion.matches ? Promise.resolve(null) : fetch(animation.dataset.src, {
+    signal: controller.signal,
+    cache: 'force-cache',
+  }).then(response => {
+    if (!response.ok) throw new Error('Envelope animation unavailable');
+    return response.blob();
+  }).catch(() => null);
 
   function finish() {
     if (envelope.hidden) return;
     window.clearTimeout(finishTimer);
-    video.pause();
     envelope.hidden = true;
+    animation.removeAttribute('src');
+    if (imageURL) URL.revokeObjectURL(imageURL);
     page.inert = false;
     page.removeAttribute('aria-hidden');
     root.classList.remove('is-envelope-open', 'is-invitation-revealing');
     root.style.removeProperty('--envelope-scrollbar-width');
-    document.getElementById('hero-title')?.focus({ preventScroll: true });
+    root.style.setProperty('scroll-behavior', 'auto');
+    window.scrollTo(0, scrollY);
+    root.style.removeProperty('scroll-behavior');
+    if (theme) theme.setAttribute('content', '#fef6ea');
+    if (keyboardOpening) document.getElementById('hero-title')?.focus({ preventScroll: true });
   }
 
   function reveal() {
     if (leaving) return;
     leaving = true;
+    controller.abort();
     window.clearTimeout(watchdog);
-    window.cancelAnimationFrame(progressFrame);
+    window.clearTimeout(revealTimer);
     root.classList.add('is-invitation-revealing');
     envelope.classList.add('is-leaving');
-    // Анимации первого экрана начинаются вместе с появлением сайта.
     document.dispatchEvent(new Event('invitation:reveal'));
     if (motion.matches) finish();
     else finishTimer = window.setTimeout(finish, 1300);
   }
 
-  function armWatchdog(delay = 8000) {
-    window.clearTimeout(watchdog);
-    watchdog = window.setTimeout(reveal, delay);
-  }
-
-  function checkProgress() {
-    if (!opening || leaving) return;
-    // Светлый центр нового пятисекундного ролика раскрывается к 3.9 с.
-    if (video.currentTime >= 3.9) reveal();
-    else progressFrame = window.requestAnimationFrame(checkProgress);
-  }
-
-  openButton.addEventListener('click', () => {
+  openButton.addEventListener('click', event => {
     if (opening || leaving) return;
     opening = true;
+    keyboardOpening = event.detail === 0;
     openButton.disabled = true;
     skipButton.hidden = false;
-    skipButton.focus({ preventScroll: true });
-    if (motion.matches || video.error) return reveal();
-    video.muted = true;
-    armWatchdog(12000);
-    try {
-      const playback = video.play();
-      if (playback) playback.catch(reveal);
-      checkProgress();
-    } catch { reveal(); }
+    if (keyboardOpening) skipButton.focus({ preventScroll: true });
+    if (motion.matches) return reveal();
+    watchdog = window.setTimeout(reveal, 12000);
+    prepared.then(blob => {
+      if (leaving) return;
+      if (!blob) return reveal();
+      // Свежий URL гарантирует старт с первого кадра, а не с середины кеша.
+      imageURL = URL.createObjectURL(blob);
+      animation.src = imageURL;
+    });
   });
-  skipButton.addEventListener('click', reveal);
-  video.addEventListener('timeupdate', () => {
+  animation.addEventListener('load', () => {
     if (!opening || leaving) return;
-    armWatchdog();
-    if (video.currentTime >= 3.9) reveal();
+    window.clearTimeout(watchdog);
+    animation.hidden = false;
+    // Удалены первые 1.25 с исходного ролика: раскрытие теперь на 2.65 с.
+    revealTimer = window.setTimeout(reveal, 2650);
   });
-  video.addEventListener('playing', () => { if (opening && !leaving) armWatchdog(); });
-  video.addEventListener('waiting', () => { if (opening && !leaving) armWatchdog(); });
-  video.addEventListener('stalled', () => { if (opening && !leaving) armWatchdog(); });
-  video.addEventListener('ended', () => { if (opening) reveal(); });
-  video.addEventListener('error', () => { if (opening) reveal(); });
+  animation.addEventListener('error', () => { if (opening) reveal(); });
+  skipButton.addEventListener('click', reveal);
   envelope.addEventListener('transitionend', event => {
     if (leaving && event.target === envelope && event.propertyName === 'opacity') finish();
   });
+  envelope.addEventListener('touchmove', event => event.preventDefault(), { passive: false });
+  envelope.addEventListener('wheel', event => event.preventDefault(), { passive: false });
   envelope.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { event.preventDefault(); reveal(); }
+    if (event.key === 'Escape') { event.preventDefault(); keyboardOpening = true; reveal(); }
     if (event.key === 'Tab') {
       event.preventDefault();
       (opening ? skipButton : openButton).focus({ preventScroll: true });
     }
   });
   motion.addEventListener('change', () => { if (motion.matches && opening) reveal(); });
-  video.defaultMuted = true;
-  video.muted = true;
-  // В старых браузерах сохраняем место исчезающего скроллбара вручную.
   if (!window.CSS?.supports('scrollbar-gutter: stable')) {
-    const scrollbarWidth = Math.max(0, window.innerWidth - root.clientWidth);
-    root.style.setProperty('--envelope-scrollbar-width', `${scrollbarWidth}px`);
+    root.style.setProperty('--envelope-scrollbar-width', `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
   }
   page.inert = true;
   page.setAttribute('aria-hidden', 'true');
+  if (theme) theme.setAttribute('content', '#631318');
   root.classList.add('is-envelope-open');
   envelope.hidden = false;
-  openButton.focus({ preventScroll: true });
 })();
 
 
