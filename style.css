@@ -121,7 +121,8 @@ button {
 .hero {
   position: relative;
   z-index: 1;
-  container-type: inline-size;
+  container-type: size;
+  container-name: hero;
   isolation: isolate;
   height: 100vh;
   height: 100svh;
@@ -175,13 +176,13 @@ button {
 .hero__castle {
   position: absolute;
   z-index: 1;
-  top: 49%;
-  right: -15%;
-  width: 119%;
-  height: 43%;
+  top: 55%;
+  right: -13%;
+  width: 115%;
+  height: 37%;
   max-width: none;
   object-fit: cover;
-  object-position: 64% 57%;
+  object-position: 65% 58%;
   -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 85%, transparent);
   mask-image: linear-gradient(transparent, #000 14%, #000 85%, transparent);
 }
@@ -194,9 +195,9 @@ button {
 }
 .hero__flowers {
   z-index: 4;
-  left: -20%;
-  bottom: -5%;
-  width: 88%;
+  left: -15%;
+  bottom: -7%;
+  width: 94%;
   height: auto;
 }
 .hero__container {
@@ -219,11 +220,11 @@ button {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font: 400 calc(3.6 * var(--hero-unit))/.94 var(--h-font);
+  font: 400 calc(3.3 * var(--hero-unit))/.98 var(--h-font);
 }
 .hero__subtitle-accent {
   margin-right: calc(.6 * var(--hero-unit));
-  font-size: calc(5.6 * var(--hero-unit));
+  font-size: calc(5.1 * var(--hero-unit));
 }
 .hero__divider {
   width: calc(8 * var(--hero-unit));
@@ -232,7 +233,7 @@ button {
 }
 .hero__title {
   max-width: 100%;
-  font-size: calc(6.6 * var(--hero-unit));
+  font-size: calc(6.4 * var(--hero-unit));
   line-height: 1.08;
   white-space: nowrap;
 }
@@ -277,14 +278,15 @@ button {
   margin: 0;
 }
 /* На широком невысоком экране сохраняется видимый крупный верхний декор. */
-@media (max-aspect-ratio: 3/5) {
-  .hero__castle { top: 48%; height: 44%; }
+@container hero (max-aspect-ratio: 3/5) {
+  .hero__castle { top: 53%; height: 39%; }
   .hero__flowers { bottom: -2%; }
 }
-@media (min-aspect-ratio: 4/5) {
-  .hero__fabric-top { top: -18%; }
-  .hero__envelope-flap { top: -9%; width: 95%; }
+@container hero (min-aspect-ratio: 4/5) {
+  .hero__fabric-top { top: -40%; }
+  .hero__envelope-flap { top: -26%; width: 95%; }
   .hero__wax-seal { top: 5%; }
+  .hero__castle { top: 49%; height: 43%; width: 78%; right: 0; object-fit: contain; object-position: right center; }
   .hero__inner { top: 24%; }
   .hero__flowers { width: 66%; bottom: -16%; }
   .hero__fabric-bottom { width: 100%; bottom: -17%; }
@@ -296,7 +298,7 @@ button {
   z-index: 2;
   container-type: inline-size;
   isolation: isolate;
-  padding: calc(13 * var(--invite-unit)) 0 0;
+  padding: calc(26 * var(--invite-unit)) 0 0;
   margin: 0;
 }
 .invite__art {
@@ -311,7 +313,7 @@ button {
   top: 0;
   left: 50%;
   width: 112%;
-  height: auto;
+  height: 100%;
   max-width: none;
   transform: translateX(-50%);
 }
@@ -325,15 +327,15 @@ button {
 }
 .invite__title {
   color: var(--accent-color);
-  font-size: clamp(4rem, 11.6cqw, 5.2rem);
-  line-height: 1.05;
+  font-size: clamp(3.2rem, 9.5cqw, 4.6rem);
+  line-height: 1.1;
 }
 .invite__divider { width: 9rem; height: 2rem; object-fit: contain; }
 .invite__text {
   max-width: 31rem;
   margin-top: .6rem;
   font-size: 1.6rem;
-  line-height: 1.6;
+  line-height: 1.5;
   text-align: center;
 }
 .invite__portrait {
@@ -367,15 +369,16 @@ button {
   max-width: none;
   right: -17%;
   bottom: 0;
+  -webkit-mask-image: linear-gradient(#000 89%, transparent);
+  mask-image: linear-gradient(#000 89%, transparent);
 }
 .invite__garland {
   position: absolute;
-  width: 104%;
+  width: 48%;
   max-width: none;
   height: auto;
   left: -5%;
-  bottom: calc(-2.2 * var(--invite-unit));
-  transform: scaleX(-1);
+  bottom: 0;
 }
 
 /* --- Программа дня --- */
@@ -716,7 +719,7 @@ button {
 
 /* --- Дресс-код --- */
 .dresscode {
-  --dresscode-unit: clamp(0.916030534rem, 2.544529262cqw, 1rem);
+  --dresscode-unit: min(2.3cqw, 1rem);
   position: relative;
   padding: var(--tb-padding);
   container-type: inline-size;
@@ -756,7 +759,7 @@ button {
 .dresscode__scene {
   position: relative;
   width: 100%;
-  height: clamp(37.5573rem, 104.3257cqw, 41rem);
+  height: min(104.3257cqw, 43rem);
   --swatch-spread: clamp(0.8rem, 2.222222222cqw, 1.2rem);
   margin-top: 1rem;
   isolation: isolate;
@@ -837,7 +840,7 @@ button {
   bottom: 0;
   left: 50%;
   width: auto;
-  height: clamp(36.6412rem, 101.7812cqw, 40rem);
+  height: min(101.7812cqw, 40rem);
   object-fit: contain;
   object-position: center bottom;
   transform: translateX(-50%);
