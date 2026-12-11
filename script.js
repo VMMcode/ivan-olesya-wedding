@@ -1,42 +1,55 @@
 'use strict';
 
-/* --- Конверт: кадры готового ролика без захвата аудиосессии телефона --- */
+/* --- Конверт: настоящее видео, переход после окончания раскрытия --- */
 (() => {
   const envelope = document.querySelector('[data-envelope]');
   const page = document.querySelector('.page');
-  const animation = envelope?.querySelector('[data-envelope-animation]');
+  const video = envelope?.querySelector('[data-envelope-video]');
   const openButton = envelope?.querySelector('[data-envelope-open]');
   const skipButton = envelope?.querySelector('[data-envelope-skip]');
-  if (!envelope || !page || !animation || !openButton || !skipButton) return;
+  if (!envelope || !page || !video || !openButton || !skipButton) return;
   const root = document.documentElement;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const theme = document.querySelector('meta[name="theme-color"]');
   const scrollY = window.scrollY;
-  const controller = new AbortController();
   let opening = false;
   let leaving = false;
   let keyboardOpening = false;
   let watchdog;
-  let revealTimer;
   let finishTimer;
-  let imageURL;
+  let mp4Fallback = false;
+  let playVersion = 0;
+  let lastTime = 0;
+  let audioSession;
+  let previousAudioType;
 
-  // Загружаем байты заранее, но не запускаем анимацию до нажатия.
-  // Воспроизведение изображения не обращается к медиаплееру и аудиосессии.
-  const prepared = motion.matches ? Promise.resolve(null) : fetch(animation.dataset.src, {
-    signal: controller.signal,
-    cache: 'force-cache',
-  }).then(response => {
-    if (!response.ok) throw new Error('Envelope animation unavailable');
-    return response.blob();
-  }).catch(() => null);
+  function muteVideo() {
+    video.defaultMuted = true;
+    video.muted = true;
+    video.setAttribute('muted', '');
+    try { video.volume = 0; } catch { /* iOS управляет громкостью системно. */ }
+  }
+
+  function mixWithBackgroundAudio() {
+    // Best effort: поддержка AudioSession зависит от версии Safari.
+    try {
+      const session = navigator.audioSession;
+      if (!session) return;
+      const previous = session.type;
+      session.type = 'ambient';
+      audioSession = session;
+      previousAudioType = previous;
+    } catch { /* Видео остаётся muted, даже если API недоступен. */ }
+  }
 
   function finish() {
     if (envelope.hidden) return;
     window.clearTimeout(finishTimer);
+    video.pause();
+    try {
+      if (audioSession?.type === 'ambient') audioSession.type = previousAudioType;
+    } catch { /* Не блокируем открытие приглашения из-за AudioSession. */ }
     envelope.hidden = true;
-    animation.removeAttribute('src');
-    if (imageURL) URL.revokeObjectURL(imageURL);
     page.inert = false;
     page.removeAttribute('aria-hidden');
     root.classList.remove('is-envelope-open', 'is-invitation-revealing');
@@ -51,14 +64,50 @@
   function reveal() {
     if (leaving) return;
     leaving = true;
-    controller.abort();
     window.clearTimeout(watchdog);
-    window.clearTimeout(revealTimer);
     root.classList.add('is-invitation-revealing');
     envelope.classList.add('is-leaving');
     document.dispatchEvent(new Event('invitation:reveal'));
     if (motion.matches) finish();
     else finishTimer = window.setTimeout(finish, 1300);
+  }
+
+  function armWatchdog(delay = 8000) {
+    window.clearTimeout(watchdog);
+    watchdog = window.setTimeout(reveal, delay);
+  }
+
+  function fallbackToMp4() {
+    if (leaving) return;
+    // При ошибке поддерживаемого WebM явно пробуем MP4 один раз.
+    if (mp4Fallback || /\.mp4(?:[?#]|$)/i.test(video.currentSrc)) {
+      if (opening) reveal();
+      return;
+    }
+    mp4Fallback = true;
+    ++playVersion;
+    lastTime = 0;
+    muteVideo();
+    video.src = video.dataset.envelopeMp4;
+    video.load();
+    if (opening) {
+      armWatchdog(12000);
+      playVideo();
+    }
+  }
+
+  function playVideo() {
+    const version = ++playVersion;
+    const failed = error => {
+      if (leaving || version !== playVersion) return;
+      if (error?.name === 'NotSupportedError') fallbackToMp4();
+      else reveal();
+    };
+    muteVideo();
+    try {
+      const playback = video.play();
+      if (playback) playback.catch(failed);
+    } catch (error) { failed(error); }
   }
 
   openButton.addEventListener('click', event => {
@@ -69,23 +118,20 @@
     skipButton.hidden = false;
     if (keyboardOpening) skipButton.focus({ preventScroll: true });
     if (motion.matches) return reveal();
-    watchdog = window.setTimeout(reveal, 12000);
-    prepared.then(blob => {
-      if (leaving) return;
-      if (!blob) return reveal();
-      // Свежий URL гарантирует старт с первого кадра, а не с середины кеша.
-      imageURL = URL.createObjectURL(blob);
-      animation.src = imageURL;
-    });
+    mixWithBackgroundAudio();
+    armWatchdog(12000);
+    if (video.error) fallbackToMp4();
+    else playVideo();
   });
-  animation.addEventListener('load', () => {
-    if (!opening || leaving) return;
-    window.clearTimeout(watchdog);
-    animation.hidden = false;
-    // Удалены первые 1.25 с исходного ролика: раскрытие теперь на 2.65 с.
-    revealTimer = window.setTimeout(reveal, 2650);
+  video.addEventListener('playing', () => { if (opening && !leaving) armWatchdog(); });
+  video.addEventListener('timeupdate', () => {
+    if (!opening || leaving || video.currentTime <= lastTime) return;
+    lastTime = video.currentTime;
+    armWatchdog();
   });
-  animation.addEventListener('error', () => { if (opening) reveal(); });
+  // Никакого таймера исчезновения: ждём реального окончания видео.
+  video.addEventListener('ended', () => { if (opening) reveal(); });
+  video.addEventListener('error', fallbackToMp4);
   skipButton.addEventListener('click', reveal);
   envelope.addEventListener('transitionend', event => {
     if (leaving && event.target === envelope && event.propertyName === 'opacity') finish();
@@ -100,6 +146,7 @@
     }
   });
   motion.addEventListener('change', () => { if (motion.matches && opening) reveal(); });
+  muteVideo();
   if (!window.CSS?.supports('scrollbar-gutter: stable')) {
     root.style.setProperty('--envelope-scrollbar-width', `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
   }
