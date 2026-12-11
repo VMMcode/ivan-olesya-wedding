@@ -1,6 +1,6 @@
 'use strict';
 
-/* --- Конверт: настоящее видео, переход после окончания раскрытия --- */
+/* --- Конверт: видео и переход на совпадающей с референсом фазе --- */
 (() => {
   const envelope = document.querySelector('[data-envelope]');
   const page = document.querySelector('.page');
@@ -22,6 +22,37 @@
   let lastTime = 0;
   let audioSession;
   let previousAudioType;
+  // Референс: кадр 144 (6 с); наш обрезанный ролик: кадр 61 (2.542 с).
+  const revealAt = 61 / 24;
+  let progressFrame;
+  const hasVideoFrames = typeof video.requestVideoFrameCallback === 'function';
+
+  function cancelProgress() {
+    if (progressFrame === undefined) return;
+    if (hasVideoFrames) video.cancelVideoFrameCallback(progressFrame);
+    else window.cancelAnimationFrame(progressFrame);
+    progressFrame = undefined;
+  }
+
+  function watchProgress() {
+    if (!opening || leaving) return;
+    if (hasVideoFrames) {
+      progressFrame = video.requestVideoFrameCallback((now, frame) => {
+        progressFrame = undefined;
+        if (leaving) return;
+        if (frame.mediaTime >= revealAt) reveal();
+        else watchProgress();
+      });
+    } else {
+      progressFrame = window.requestAnimationFrame(() => {
+        progressFrame = undefined;
+        if (leaving) return;
+        if (video.currentTime >= revealAt) reveal();
+        else watchProgress();
+      });
+    }
+  }
+
 
   function muteVideo() {
     video.defaultMuted = true;
@@ -64,6 +95,7 @@
   function reveal() {
     if (leaving) return;
     leaving = true;
+    cancelProgress();
     window.clearTimeout(watchdog);
     root.classList.add('is-invitation-revealing');
     envelope.classList.add('is-leaving');
@@ -85,6 +117,7 @@
       return;
     }
     mp4Fallback = true;
+    cancelProgress();
     ++playVersion;
     lastTime = 0;
     muteVideo();
@@ -97,6 +130,8 @@
   }
 
   function playVideo() {
+    cancelProgress();
+    watchProgress();
     const version = ++playVersion;
     const failed = error => {
       if (leaving || version !== playVersion) return;
@@ -129,7 +164,7 @@
     lastTime = video.currentTime;
     armWatchdog();
   });
-  // Никакого таймера исчезновения: ждём реального окончания видео.
+  // ended — запасной путь; основной переход привязан к показанному кадру.
   video.addEventListener('ended', () => { if (opening) reveal(); });
   video.addEventListener('error', fallbackToMp4);
   skipButton.addEventListener('click', reveal);
