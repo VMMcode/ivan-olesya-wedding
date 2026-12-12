@@ -377,7 +377,6 @@ button {
   overflow-y: visible;
   --timeline-gap: 4rem;
   --timeline-icon-size: 7rem;
-  --timeline-column-gap: 5.5rem;
   position: relative;
   z-index: 1;
   padding-top: 8.5rem;
@@ -427,13 +426,27 @@ button {
 .timeline__row {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--timeline-column-gap);
-  min-height: var(--timeline-icon-size);
+  gap: 1.2rem;
+  min-height: 0;
 }
+.timeline__row::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + .8rem);
+  left: 50%;
+  width: 1px;
+  height: calc(var(--timeline-gap) - 1.6rem);
+  transform: translateX(-50%);
+  background: var(--accent-color);
+  opacity: .55;
+  pointer-events: none;
+}
+.timeline__row:last-child::after { content: none; }
 
 .timeline__icon {
-  flex: 0 0 var(--timeline-icon-size);
+  flex: none;
   width: var(--timeline-icon-size);
   height: var(--timeline-icon-size);
   object-fit: contain;
@@ -442,34 +455,23 @@ button {
 .timeline__item {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  align-items: center;
+  gap: .4rem;
+  width: 100%;
   min-width: 0;
-  text-align: left;
-  transform-origin: left center;
+  text-align: center;
+  transform-origin: center;
 }
 
 .timeline__time {
   color: var(--accent-color);
   font: 400 3.6rem/1.2 var(--h-font);
-  transform-origin: left center;
+  transform-origin: center;
 }
 
 .timeline__text {
   color: var(--text-color);
   font: 400 1.4rem/1.2 var(--t-font);
-}
-
-.timeline__track {
-  position: absolute;
-  top: calc(var(--timeline-icon-size) / 2);
-  left: calc(
-    var(--timeline-icon-size) + var(--timeline-column-gap) / 2 - 0.6rem
-  );
-  width: 1.2rem;
-  height: calc(100% - var(--timeline-icon-size));
-  overflow: visible;
-  color: var(--accent-color);
-  pointer-events: none;
 }
 
 .timeline.is-timing-ready .timeline__item {
@@ -1315,9 +1317,8 @@ button {
 
 /* --- Общий ритм открытки и читаемые центральные области --- */
 .timeline {
-  --timeline-gap: clamp(2.8rem, 8.6cqw, 3.8rem);
-  --timeline-icon-size: min(18cqw, 8rem);
-  --timeline-column-gap: min(5cqw, 2.8rem);
+  --timeline-gap: clamp(5.6rem, 15cqw, 7.2rem);
+  --timeline-icon-size: clamp(6.4rem, 20cqw, 9rem);
   padding-top: 5rem;
   background: transparent;
 }
@@ -1384,22 +1385,6 @@ button {
 .countdown__label { font-size: 1.4rem; }
 .countdown__decor { margin-top: 2.4rem; }
 
-/* --- Точки программы остаются на своих местах при смене активности. --- */
-.timeline__dot {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: calc(var(--timeline-icon-size) + var(--timeline-column-gap) / 2);
-  width: 8.7px;
-  height: 8.7px;
-  border-radius: 50%;
-  background: var(--accent-color);
-  transform: translate(-50%, -50%) scale(1);
-  transition: transform .6s ease;
-}
-.timeline.is-timing-ready .timeline__row.is-active .timeline__dot {
-  transform: translate(-50%, -50%) scale(1.45);
-}
 /* --- Золотая фольга: рамки толщиной 3–4px с металлическими бликами. --- */
 @property --gold-angle { syntax: '<angle>'; initial-value: 115deg; inherits: false; }
 :root {
@@ -1422,7 +1407,7 @@ button {
   background: linear-gradient(var(--bg-color), var(--bg-color)) padding-box, var(--gold-foil) border-box;
 }
 @media (prefers-reduced-motion: reduce) {
-  .timeline__dot, .timeline__item, .timeline__time, .timeline__icon { transition: none !important; }
+  .timeline__item, .timeline__time, .timeline__icon { transition: none !important; }
   .btn { animation: none; }
 }
 

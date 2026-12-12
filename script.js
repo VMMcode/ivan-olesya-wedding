@@ -193,33 +193,44 @@
 })();
 
 
-/* ===== Программа дня: активный пункт и его неподвижная точка ===== */
+/* ===== Программа дня: центральная колонка и спокойная смена активности ===== */
 (() => {
   const section = document.querySelector('[data-timeline]');
   if (!section) return;
   const list = section.querySelector('.timeline__list');
   const items = [...section.querySelectorAll('[data-timeline-item]')];
-  const svg = section.querySelector('[data-timeline-svg]');
-  if (!list || !items.length || !svg) return;
+  if (!list || !items.length) return;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let centers = [];
   let frame = 0;
   let activeIndex = -1;
+  let settleTimer = 0;
+  let fastUntil = 0;
+  let lastScrollY = window.scrollY;
+  let lastScrollAt = performance.now();
 
-  function render() {
+  function render(force = false) {
     frame = 0;
     if (!centers.length) return;
+    section.classList.toggle('is-timing-ready', !reducedMotion.matches);
+    // Во время быстрого свайпа не перебираем промежуточные пункты.
+    if (!force && performance.now() < fastUntil) return;
     const center = window.scrollY + window.innerHeight / 2;
     let nearest = 0;
     centers.forEach((value, i) => {
       if (Math.abs(value - center) < Math.abs(centers[nearest] - center)) nearest = i;
     });
+    // Небольшая зона удержания не даёт активности дрожать у границы двух пунктов.
+    if (!force && activeIndex >= 0 && Math.abs(nearest - activeIndex) === 1) {
+      const middle = (centers[activeIndex] + centers[nearest]) / 2;
+      const band = Math.min(24, Math.abs(centers[nearest] - centers[activeIndex]) * .12);
+      if (nearest > activeIndex ? center < middle + band : center > middle - band) nearest = activeIndex;
+    }
     if (nearest !== activeIndex) {
       if (activeIndex >= 0) items[activeIndex].classList.remove('is-active');
       items[nearest].classList.add('is-active');
       activeIndex = nearest;
     }
-    section.classList.toggle('is-timing-ready', !reducedMotion.matches);
   }
 
   function measure() {
@@ -227,20 +238,31 @@
       const rect = item.getBoundingClientRect();
       return rect.top + window.scrollY + rect.height / 2;
     });
-    const body = list.getBoundingClientRect();
-    svg.style.top = `${centers[0] - window.scrollY - body.top}px`;
-    svg.style.height = `${Math.max(1, centers.at(-1) - centers[0])}px`;
-    render();
+    render(true);
   }
 
   function schedule() {
-    if (!frame) frame = requestAnimationFrame(render);
+    if (!frame) frame = requestAnimationFrame(() => render());
   }
 
-  window.addEventListener('scroll', schedule, { passive: true });
+  function onScroll() {
+    const now = performance.now();
+    const distance = Math.abs(window.scrollY - lastScrollY);
+    const elapsed = Math.max(1, now - lastScrollAt);
+    lastScrollY = window.scrollY;
+    lastScrollAt = now;
+    if (!reducedMotion.matches && distance > 2 && distance / elapsed > .6) {
+      fastUntil = now + 120;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => { fastUntil = 0; schedule(); }, 120);
+    }
+    schedule();
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', measure);
   window.addEventListener('pageshow', measure);
-  reducedMotion.addEventListener('change', schedule);
+  reducedMotion.addEventListener('change', () => render(true));
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(list);
   if (document.fonts) document.fonts.ready.then(measure);
   window.addEventListener('load', measure, { once: true });

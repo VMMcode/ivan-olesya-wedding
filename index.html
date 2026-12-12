@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#631318">
   <title>Иван и Олеся — приглашение на свадьбу</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/css/nice-select2.css">
-  <link rel="stylesheet" href="style.css?v=20261212-timing-dots-2">
+  <link rel="stylesheet" href="style.css?v=20261212-timing-column-1">
   <script src="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/js/nice-select2.js" defer></script>
-  <script src="script.js?v=20261212-timing-dots-2" defer></script>
+  <script src="script.js?v=20261212-timing-column-1" defer></script>
   <link rel="preload" as="image" href="img/envelope-poster.webp?v=20261211-frame-match-3">
 </head>
 <body>
@@ -81,13 +81,9 @@
           <h2 class="title timeline__title" id="timeline-title">Программа дня</h2>
           <img class="timeline__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
           <div class="timeline__body">
-            <!-- Неподвижная линия; отдельная точка принадлежит каждому пункту. -->
-            <svg class="timeline__track" data-timeline-svg viewBox="0 0 12 540" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <path d="M6 0V540" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"></path>
-            </svg>
+            <!-- Центральные соединители между пунктами оформлены в CSS. -->
             <ol class="timeline__list" role="list">
               <li class="timeline__row" data-timeline-item>
-                <span class="timeline__dot" aria-hidden="true"></span>
                 <img class="timeline__icon" src="img/timeline-welcome-gold.webp" width="90" height="90" alt="" loading="lazy">
                 <div class="timeline__item">
                   <time class="timeline__time" datetime="11:30">11:30</time>
@@ -95,7 +91,6 @@
                 </div>
               </li>
               <li class="timeline__row" data-timeline-item>
-                <span class="timeline__dot" aria-hidden="true"></span>
                 <img class="timeline__icon" src="img/timeline-reception-gold.webp" width="90" height="90" alt="" loading="lazy">
                 <div class="timeline__item">
                   <time class="timeline__time" datetime="13:00">13:00</time>
@@ -103,7 +98,6 @@
                 </div>
               </li>
               <li class="timeline__row" data-timeline-item>
-                <span class="timeline__dot" aria-hidden="true"></span>
                 <img class="timeline__icon" src="img/timeline-banquet-gold.webp" width="90" height="90" alt="" loading="lazy">
                 <div class="timeline__item">
                   <time class="timeline__time" datetime="14:00">14:00</time>
@@ -111,7 +105,6 @@
                 </div>
               </li>
               <li class="timeline__row" data-timeline-item>
-                <span class="timeline__dot" aria-hidden="true"></span>
                 <img class="timeline__icon" src="img/timeline-cake-gold.webp" width="90" height="90" alt="" loading="lazy">
                 <div class="timeline__item">
                   <time class="timeline__time" datetime="17:30">17:30</time>
@@ -119,7 +112,6 @@
                 </div>
               </li>
               <li class="timeline__row" data-timeline-item>
-                <span class="timeline__dot" aria-hidden="true"></span>
                 <img class="timeline__icon" src="img/timeline-departure-gold.webp" width="90" height="90" alt="" loading="lazy">
                 <div class="timeline__item">
                   <time class="timeline__time" datetime="18:00">18:00</time>
@@ -127,7 +119,6 @@
                 </div>
               </li>
               <li class="timeline__row" data-timeline-item>
-                <span class="timeline__dot" aria-hidden="true"></span>
                 <img class="timeline__icon" src="img/timeline-finale-gold.webp" width="90" height="90" alt="" loading="lazy">
                 <div class="timeline__item">
                   <time class="timeline__time" datetime="19:00">19:00</time>
