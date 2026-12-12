@@ -1340,9 +1340,10 @@ button {
 .timeline__note {
   width: 100%;
   margin-top: 1.6rem;
-  padding: 1.6rem 1.2rem;
-  border: 1.2rem solid transparent;
-  border-image: url("img/border.svg?v=20261212-gold-1") 16 / 1 / 0 stretch;
+  padding: calc(1.6rem - 8px) calc(1.2rem - 8px);
+  /* Fixed-size corner slices preserve identical circular cutouts at any width. */
+  border: 20px solid transparent;
+  border-image: url("img/timeline-note-border.svg?v=20261212-frame-1") 20 / 20px / 0 stretch;
   background: rgb(255 250 240 / 60%);
 }
 .timeline__note-text { font-size: 1.3rem; line-height: 1.55; }
