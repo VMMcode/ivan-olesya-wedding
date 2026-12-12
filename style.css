@@ -848,12 +848,20 @@ button {
   }
 }
 
+/* Keep the lower pair clear of the wider medieval skirt silhouette. */
+.dresscode--medieval .dresscode__swatch--navy {
+  --swatch-x: calc(-10 * var(--dresscode-unit) - var(--swatch-spread));
+}
+.dresscode--medieval .dresscode__swatch--green {
+  --swatch-x: calc(10 * var(--dresscode-unit) + var(--swatch-spread));
+}
+
 /* Alternate medieval dress code: foil rings preserve the fabric swatches. */
 .dresscode--medieval .dresscode__swatch::after {
   content: "";
   position: absolute;
   inset: 0;
-  padding: 3px;
+  padding: 2px;
   border-radius: inherit;
   background: linear-gradient(var(--gold-angle), var(--gold-stops));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -1406,7 +1414,7 @@ button {
 .countdown__timer { gap: 1rem; max-width: 35rem; margin-top: 1.2rem; }
 .countdown__value { font-size: clamp(2.4rem, 7.1cqw, 3.4rem); }
 .countdown__label { font-size: 1.4rem; }
-.countdown__decor { margin-top: 2.4rem; }
+.countdown__decor { margin-top: .6rem; }
 
 /* --- Золотая фольга: тонкие рамки элементов управления с металлическими бликами. --- */
 @property --gold-angle { syntax: '<angle>'; initial-value: 115deg; inherits: false; }
