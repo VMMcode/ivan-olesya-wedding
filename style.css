@@ -1409,7 +1409,7 @@ button {
 .contacts__inner { padding-inline: 2.4rem; }
 .contacts__text { line-height: 1.6; }
 .countdown__arch { width: 110%; }
-.countdown__inner { margin-top: 0; gap: 1.2rem; }
+.countdown__inner { margin-top: 2rem; gap: 1.2rem; }
 .countdown__title { font-size: clamp(3.4rem, 9.5cqw, 4.4rem); line-height: 1.12; }
 .countdown__timer { gap: 1rem; max-width: 35rem; margin-top: 1.2rem; }
 .countdown__value { font-size: clamp(2.4rem, 7.1cqw, 3.4rem); }
