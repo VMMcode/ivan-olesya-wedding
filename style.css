@@ -1267,7 +1267,7 @@ button {
   min-width: 0;
   aspect-ratio: 1;
   padding: 0.5rem 0.2rem;
-  background: url("img/countdown-frame.svg?v=20261212-gold-1") center / 100% 100% no-repeat;
+  background: url("img/countdown-frame.svg?v=20261212-compact-routes-1") center / 100% 100% no-repeat;
 }
 
 .countdown__value {
@@ -1405,6 +1405,18 @@ button {
   background: linear-gradient(var(--accent-color), var(--accent-color)) padding-box, linear-gradient(var(--gold-angle), var(--gold-stops)) border-box;
   animation: gold-foil-shift 9s ease-in-out infinite alternate;
 }
+/* Compact route buttons retain a touch area of at least 44px. */
+.location__button {
+  position: relative;
+  min-height: 36px;
+  padding: 8px clamp(1rem, 3.2cqw, 1.4rem);
+  font-size: clamp(1.2rem, 3.6cqw, 1.4rem);
+}
+.location__button::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
 @keyframes gold-foil-shift { from { --gold-angle: 105deg; } to { --gold-angle: 255deg; } }
 .rsvp__radio {
   border: 2px solid transparent;
@@ -1416,6 +1428,7 @@ button {
   background: linear-gradient(var(--bg-color), var(--bg-color)) padding-box, var(--gold-foil) border-box;
 }
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .timeline__item, .timeline__time, .timeline__icon { transition: none !important; }
   .btn { animation: none; }
 }
