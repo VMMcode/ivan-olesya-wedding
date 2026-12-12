@@ -582,53 +582,46 @@ button {
   padding: 4px;
 }
 
-/* Девять областей SVG: углы не деформируются, стороны растягиваются. */
+/* Fixed-size circular corners match the timeline frame. */
 .location__photo-frame::after,
 .location__content::after {
   content: "";
   position: absolute;
   z-index: 1;
   inset: 0;
-  border: calc(1.6 * var(--location-unit)) solid transparent;
-  border-image: url("img/border.svg?v=20261212-gold-1") 16 / 1 / 0 stretch;
+  border: 20px solid transparent;
+  border-image: url("img/timeline-note-border.svg?v=20261212-frame-1") 20 / 20px / 0 stretch;
   pointer-events: none;
 }
 
 .location__photo {
-  --location-corner: calc(1.5 * var(--location-unit));
   width: 100%;
   height: auto;
-  /* Запас до загрузки файла; после загрузки используются пропорции фото. */
   aspect-ratio: auto 353 / 125;
   object-fit: contain;
+  /* Photo is inset 4px; corner centers align with the frame at 2px. */
   mask:
-    radial-gradient(
-        circle at top left,
-        transparent var(--location-corner),
-        #000 calc(var(--location-corner) + 0.5px)
-      )
-      top left / 51% 51% no-repeat,
-    radial-gradient(
-        circle at top right,
-        transparent var(--location-corner),
-        #000 calc(var(--location-corner) + 0.5px)
-      )
-      top right / 51% 51% no-repeat,
-    radial-gradient(
-        circle at bottom left,
-        transparent var(--location-corner),
-        #000 calc(var(--location-corner) + 0.5px)
-      )
-      bottom left / 51% 51% no-repeat,
-    radial-gradient(
-        circle at bottom right,
-        transparent var(--location-corner),
-        #000 calc(var(--location-corner) + 0.5px)
-      )
-      bottom right / 51% 51% no-repeat;
+    radial-gradient(circle at -2px -2px, transparent 15.5px, #000 16px) top left / 51% 51% no-repeat,
+    radial-gradient(circle at calc(100% + 2px) -2px, transparent 15.5px, #000 16px) top right / 51% 51% no-repeat,
+    radial-gradient(circle at -2px calc(100% + 2px), transparent 15.5px, #000 16px) bottom left / 51% 51% no-repeat,
+    radial-gradient(circle at calc(100% + 2px) calc(100% + 2px), transparent 15.5px, #000 16px) bottom right / 51% 51% no-repeat;
+}
+
+.location__content::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: rgb(255 250 240 / 70%);
+  mask:
+    radial-gradient(circle at 2px 2px, transparent 15.5px, #000 16px) top left / 51% 51% no-repeat,
+    radial-gradient(circle at calc(100% - 2px) 2px, transparent 15.5px, #000 16px) top right / 51% 51% no-repeat,
+    radial-gradient(circle at 2px calc(100% - 2px), transparent 15.5px, #000 16px) bottom left / 51% 51% no-repeat,
+    radial-gradient(circle at calc(100% - 2px) calc(100% - 2px), transparent 15.5px, #000 16px) bottom right / 51% 51% no-repeat;
 }
 
 .location__content {
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1351,8 +1344,7 @@ button {
 .location { padding-top: 3.6rem; }
 .location__cards { gap: 3.2rem; margin-top: 2.4rem; }
 .location__card {
-  background: rgb(255 250 240 / 70%);
-  box-shadow: 0 .6rem 2rem rgb(103 61 28 / 7%);
+  background: transparent;
 }
 .location__photo { aspect-ratio: 16 / 9; object-fit: cover; }
 .location__content { gap: 1.2rem; padding: 2.2rem 2rem 2.4rem; }
