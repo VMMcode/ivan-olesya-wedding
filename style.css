@@ -126,6 +126,7 @@ button {
   isolation: isolate;
   height: 100vh;
   height: 100svh;
+  margin-bottom: 4rem; /* 40px между hero и invite */
   /* Масштаб текста учитывает обе оси; ткань и цветы сохраняют ширину. */
   --hero-unit: min(2.544529262cqw, 1.33svh, 1.302798982rem);
   color: var(--accent-color);
@@ -163,15 +164,15 @@ button {
 .hero__castle {
   position: absolute;
   z-index: 1;
-  top: 59%;
+  top: 50%;
   left: 0;
-  width: 100%;
-  height: 43%;
+  width: 112%;
+  height: auto;
   max-width: none;
-  object-fit: cover;
-  object-position: center top;
-  -webkit-mask-image: linear-gradient(#000 82%, transparent);
-  mask-image: linear-gradient(#000 82%, transparent);
+  object-fit: contain;
+  object-position: right center;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 85%, transparent);
+  mask-image: linear-gradient(transparent, #000 14%, #000 85%, transparent);
 }
 .hero__fabric-bottom {
   z-index: 3;
@@ -279,14 +280,10 @@ button {
   margin: 0;
 }
 /* Композиция адаптируется по пропорциям самой открытки. */
-@container hero (max-aspect-ratio: 3/5) {
-  .hero__castle { top: 58%; height: 44%; }
-}
 @container hero (min-aspect-ratio: 4/5) {
   .hero__fabric-top { max-height: 29svh; top: -3%; }
   .hero__wax-seal { top: 0; }
   .hero__subtitle { top: calc(15.6svh + 1.4rem); font-size: clamp(1.4rem, 4svh, 2rem); }
-  .hero__castle { top: 60%; height: 37%; }
   .hero__flowers { width: 52.8%; bottom: -16%; }
   .hero__fabric-bottom { width: 80%; bottom: -17%; }
 }
