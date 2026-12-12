@@ -148,7 +148,7 @@ button {
   z-index: 3;
   width: 105.6%;
   max-height: 34svh;
-  top: -2%;
+  top: -3%;
   left: 50%;
   transform: translateX(-50%);
 }
@@ -163,13 +163,13 @@ button {
 .hero__castle {
   position: absolute;
   z-index: 1;
-  top: 60%;
-  right: -13%;
-  width: 115%;
-  height: 37%;
+  top: 59%;
+  right: -5%;
+  width: 112%;
+  height: 43%;
   max-width: none;
-  object-fit: cover;
-  object-position: 65% 58%;
+  object-fit: contain;
+  object-position: right center;
   -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 85%, transparent);
   mask-image: linear-gradient(transparent, #000 14%, #000 85%, transparent);
 }
@@ -200,14 +200,14 @@ button {
 }
 .hero__subtitle {
   position: absolute;
-  top: calc(50% - 13.5 * var(--hero-unit));
+  top: calc(min(28cqw, 15.6svh) + clamp(0rem, 3cqw, 1.6rem) + 1.8rem);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
-  font: 400 calc(1.8 * var(--hero-unit))/1.5 var(--t-font);
+  font: 400 clamp(1.8rem, calc(2.4 * var(--hero-unit)), 2.8rem)/1.4 var(--t-font);
   letter-spacing: .035em;
 }
 .hero__subtitle-accent { font: inherit; }
@@ -280,11 +280,12 @@ button {
 }
 /* Композиция адаптируется по пропорциям самой открытки. */
 @container hero (max-aspect-ratio: 3/5) {
-  .hero__castle { top: 59%; height: 39%; }
+  .hero__castle { top: 58%; height: 44%; }
 }
 @container hero (min-aspect-ratio: 4/5) {
-  .hero__fabric-top { max-height: 29svh; top: -2%; }
+  .hero__fabric-top { max-height: 29svh; top: -3%; }
   .hero__wax-seal { top: 0; }
+  .hero__subtitle { top: calc(15.6svh + 1.4rem); font-size: clamp(1.4rem, 4svh, 2rem); }
   .hero__castle { top: 60%; height: 37%; width: 78%; right: 0; object-fit: contain; object-position: right center; }
   .hero__flowers { width: 52.8%; bottom: -16%; }
   .hero__fabric-bottom { width: 80%; bottom: -17%; }
