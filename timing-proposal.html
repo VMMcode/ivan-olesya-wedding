@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Предлагаемая композиция тайминга</title><link rel="stylesheet" href="style.css?v=20261212-timing-dots-2"><style>
+.timeline { --timeline-gap: 5.6rem; padding-top: 4rem; }
+.timeline__container { max-width: 40rem; padding-inline: 2rem; }
+.timeline__track { display: none; }
+.timeline__row { display: grid; grid-template-columns: minmax(0, 1fr) 1.4rem minmax(0, 1fr); column-gap: 2.4rem; row-gap: 1.2rem; align-items: center; min-height: 0; }
+.timeline__row::before { content: ''; position: absolute; z-index: 0; left: 50%; top: calc(var(--timeline-icon-size) / 2); width: 1px; height: calc(100% + var(--timeline-gap)); background: #631318; }
+.timeline__row:last-child::before { display: none; }
+.timeline__icon { grid-column: 1; grid-row: 1; justify-self: end; position: relative; z-index: 1; }
+.timeline__dot { grid-column: 2; grid-row: 1; position: relative; top: auto; left: auto; justify-self: center; transform: scale(1); }
+.timeline.is-timing-ready .timeline__row.is-active .timeline__dot { transform: scale(1.45); }
+.timeline__item { display: contents; }
+.timeline__time { grid-column: 3; grid-row: 1; justify-self: start; }
+.timeline__text { grid-column: 1 / -1; grid-row: 2; text-align: center; position: relative; z-index: 1; padding-block: .6rem; background: var(--bg-color); transform-origin: center; }
+.timeline.is-timing-ready .timeline__row.is-active .timeline__text { transform: scale(1.025); }
+.timeline__note { margin-top: 3rem; }
+</style></head><body><main class="page">    <!-- Программа дня: начало -->
+    <section class="timeline is-timing-ready" aria-labelledby="timeline-title" data-timeline>
+      <div class="container timeline__container">
+        <div class="timeline__inner">
+          <h2 class="title timeline__title" id="timeline-title">Программа дня</h2>
+          <img class="timeline__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
+          <div class="timeline__body">
+            <!-- Неподвижная линия; отдельная точка принадлежит каждому пункту. -->
+            <svg class="timeline__track" data-timeline-svg viewBox="0 0 12 540" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M6 0V540" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+            </svg>
+            <ol class="timeline__list" role="list">
+              <li class="timeline__row is-active" data-timeline-item>
+                <span class="timeline__dot" aria-hidden="true"></span>
+                <img class="timeline__icon" src="img/timeline-welcome-gold.webp" width="90" height="90" alt="" loading="lazy">
+                <div class="timeline__item">
+                  <time class="timeline__time" datetime="11:30">11:30</time>
+                  <p class="timeline__text"><span>Сбор гостей во Дворце</span> <span>бракосочетания № 4</span></p>
+                </div>
+              </li>
+              <li class="timeline__row" data-timeline-item>
+                <span class="timeline__dot" aria-hidden="true"></span>
+                <img class="timeline__icon" src="img/timeline-reception-gold.webp" width="90" height="90" alt="" loading="lazy">
+                <div class="timeline__item">
+                  <time class="timeline__time" datetime="13:00">13:00</time>
+                  <p class="timeline__text timeline__text--long"><span>Фуршет и книга пожеланий</span> <span>в Hilton Moscow Leningradskaya</span></p>
+                </div>
+              </li>
+              <li class="timeline__row" data-timeline-item>
+                <span class="timeline__dot" aria-hidden="true"></span>
+                <img class="timeline__icon" src="img/timeline-banquet-gold.webp" width="90" height="90" alt="" loading="lazy">
+                <div class="timeline__item">
+                  <time class="timeline__time" datetime="14:00">14:00</time>
+                  <p class="timeline__text"><span>Праздничный</span> <span>банкет</span></p>
+                </div>
+              </li>
+              <li class="timeline__row" data-timeline-item>
+                <span class="timeline__dot" aria-hidden="true"></span>
+                <img class="timeline__icon" src="img/timeline-cake-gold.webp" width="90" height="90" alt="" loading="lazy">
+                <div class="timeline__item">
+                  <time class="timeline__time" datetime="17:30">17:30</time>
+                  <p class="timeline__text"><span>Свадебный</span> <span>торт</span></p>
+                </div>
+              </li>
+              <li class="timeline__row" data-timeline-item>
+                <span class="timeline__dot" aria-hidden="true"></span>
+                <img class="timeline__icon" src="img/timeline-departure-gold.webp" width="90" height="90" alt="" loading="lazy">
+                <div class="timeline__item">
+                  <time class="timeline__time" datetime="18:00">18:00</time>
+                  <p class="timeline__text"><span>Отъезд молодожёнов</span> <span>в свадебное путешествие</span></p>
+                </div>
+              </li>
+              <li class="timeline__row" data-timeline-item>
+                <span class="timeline__dot" aria-hidden="true"></span>
+                <img class="timeline__icon" src="img/timeline-finale-gold.webp" width="90" height="90" alt="" loading="lazy">
+                <div class="timeline__item">
+                  <time class="timeline__time" datetime="19:00">19:00</time>
+                  <p class="timeline__text"><span>Завершение</span> <span>вечера</span></p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <img class="timeline__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
+          <div class="timeline__note">
+            <p class="timeline__note-text">Ровно в 18:00 начнётся новая глава — молодые уезжают в свадебное путешествие. Но торжество не утихнет: для наших гостей веселье продлится до 19:00.</p>
+          </div>
+        </div>
+      </div>
+      <img class="timeline__ribbon" src="img/timeline-ribbon-bottom.webp" alt="" loading="lazy">
+    </section>
+    <!-- Программа дня: конец -->
+
+</main></body></html>

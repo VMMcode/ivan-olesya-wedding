@@ -1390,8 +1390,8 @@ button {
   z-index: 1;
   top: 50%;
   left: calc(var(--timeline-icon-size) + var(--timeline-column-gap) / 2);
-  width: 6px;
-  height: 6px;
+  width: 8.7px;
+  height: 8.7px;
   border-radius: 50%;
   background: var(--accent-color);
   transform: translate(-50%, -50%) scale(1);
