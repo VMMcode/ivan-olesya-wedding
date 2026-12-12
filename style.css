@@ -287,20 +287,21 @@ button {
   .hero__flowers { width: 52.8%; bottom: -16%; }
   .hero__fabric-bottom { width: 80%; bottom: -17%; }
 }
-/* --- Приглашение: арка и неподвижная пара --- */
+/* --- Приглашение: естественные пропорции арки и пары --- */
 .invite {
   --invite-unit: clamp(.8rem, 2.544529262cqw, 1.302798982rem);
   position: relative;
   z-index: 2;
   container-type: inline-size;
   isolation: isolate;
-  padding: calc(26 * var(--invite-unit)) 0 0;
+  padding: calc(22 * var(--invite-unit)) 0 0;
   margin: 0;
+  background: var(--bg-color);
 }
 .invite__art {
   position: absolute;
   z-index: -1;
-  inset: calc(1.5 * var(--invite-unit)) 0 0;
+  inset: 2rem 0 0;
   overflow: hidden;
   pointer-events: none;
 }
@@ -309,9 +310,12 @@ button {
   top: 0;
   left: 50%;
   width: 112%;
-  height: 100%;
+  height: auto;
   max-width: none;
   transform: translateX(-50%);
+  /* Мягкое завершение колонны, когда текст делает секцию длиннее арки. */
+  -webkit-mask-image: linear-gradient(#000 78%, transparent);
+  mask-image: linear-gradient(#000 78%, transparent);
 }
 .invite__inner {
   display: flex;
@@ -337,44 +341,34 @@ button {
 .invite__portrait {
   position: relative;
   width: 100%;
-  height: calc(41 * var(--invite-unit));
-  margin-top: 1.6rem;
+  margin-top: 2.4rem;
   overflow: hidden;
 }
 .invite__couple {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 89%;
+  position: relative;
+  right: -1px;
+  display: block;
+  width: calc(100% + 1px);
   height: auto;
   max-width: none;
-  transform: translateX(-50%);
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 2rem), transparent);
 }
 .invite__transition {
   position: relative;
   z-index: 3;
-  height: calc(14 * var(--invite-unit));
-  margin-top: calc(-10 * var(--invite-unit));
+  /* Цветочная полоса пересекает нижний край портрета по всей ширине. */
+  margin-top: calc(1.6rem - 72cqw);
   pointer-events: none;
 }
-.invite__drape {
-  position: absolute;
-  width: 125%;
-  height: auto;
-  max-width: none;
-  right: -17%;
-  bottom: 0;
-  -webkit-mask-image: linear-gradient(#000 89%, transparent);
-  mask-image: linear-gradient(#000 89%, transparent);
-}
 .invite__garland {
-  position: absolute;
-  width: 48%;
+  position: relative;
+  display: block;
+  width: 108%;
   max-width: none;
   height: auto;
-  left: -5%;
-  bottom: 0;
+  margin-left: -4%;
 }
 
 /* --- Программа дня --- */
