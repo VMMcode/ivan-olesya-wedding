@@ -164,14 +164,14 @@ button {
   position: absolute;
   z-index: 1;
   top: 59%;
-  right: -5%;
-  width: 112%;
+  left: 0;
+  width: 100%;
   height: 43%;
   max-width: none;
-  object-fit: contain;
-  object-position: right center;
-  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 85%, transparent);
-  mask-image: linear-gradient(transparent, #000 14%, #000 85%, transparent);
+  object-fit: cover;
+  object-position: center top;
+  -webkit-mask-image: linear-gradient(#000 82%, transparent);
+  mask-image: linear-gradient(#000 82%, transparent);
 }
 .hero__fabric-bottom {
   z-index: 3;
@@ -219,7 +219,7 @@ button {
   height: calc(1.7 * var(--hero-unit));
   object-fit: contain;
 }
-.hero__divider--top { top: calc(50% - 7 * var(--hero-unit)); }
+.hero__divider--top { position: static; transform: none; flex: none; margin-top: 1rem; }
 .hero__divider--bottom { top: calc(50% + 4.4 * var(--hero-unit)); }
 .hero__title {
   position: absolute;
@@ -286,7 +286,7 @@ button {
   .hero__fabric-top { max-height: 29svh; top: -3%; }
   .hero__wax-seal { top: 0; }
   .hero__subtitle { top: calc(15.6svh + 1.4rem); font-size: clamp(1.4rem, 4svh, 2rem); }
-  .hero__castle { top: 60%; height: 37%; width: 78%; right: 0; object-fit: contain; object-position: right center; }
+  .hero__castle { top: 60%; height: 37%; }
   .hero__flowers { width: 52.8%; bottom: -16%; }
   .hero__fabric-bottom { width: 80%; bottom: -17%; }
 }
