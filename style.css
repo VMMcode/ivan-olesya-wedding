@@ -1001,7 +1001,7 @@ button {
 
 .rsvp__radio:checked {
   background: var(--accent-secondary-color);
-  box-shadow: inset 0 0 0 2px var(--bg-color);
+  box-shadow: none;
 }
 
 .rsvp__select-wrap {
