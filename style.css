@@ -1542,3 +1542,16 @@ html.is-envelope-open body {
 @media (prefers-reduced-motion: reduce) {
   .envelope, .envelope__button { transition: none; }
 }
+
+/* Touch interaction: no browser focus rings or tap flashes. */
+@media (hover: none) and (pointer: coarse) {
+  * { -webkit-tap-highlight-color: transparent; }
+  :focus,
+  :focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  .rsvp__select-wrap .nice-select:focus { border-color: transparent; }
+  .envelope__button:focus-visible .envelope__label,
+  .envelope__skip:focus-visible { text-decoration: none; }
+}
