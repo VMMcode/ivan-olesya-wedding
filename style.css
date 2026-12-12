@@ -80,7 +80,7 @@ button {
   --tb-padding: 6rem 0;
   --text-size: 1.6rem;
   --btn-font-size: clamp(1.2rem, 4cqw, 1.5rem);
-  --btn-padding: 1.6rem 2.4rem;
+  --btn-padding: 1rem 2.4rem;
   --radius-full: 999rem;
 }
 
@@ -270,7 +270,7 @@ button {
   /* Сохраняем согласованные оформление и размеры кнопки. */
   --hero-button-unit: clamp(.916030534rem, 2.544529262cqw, 1rem);
   --btn-font-size: clamp(1.2rem, 4cqw, 1.5rem);
-  --btn-padding: calc(1.6 * var(--hero-button-unit)) calc(2.4 * var(--hero-button-unit));
+  --btn-padding: 1rem calc(2.4 * var(--hero-button-unit));
   position: absolute;
   bottom: max(7svh, env(safe-area-inset-bottom));
   left: 50%;
@@ -1386,6 +1386,7 @@ button {
 }
 .btn {
   border-width: 2px;
+  min-height: 44px;
   max-width: 100%;
   min-width: 0;
   padding-inline: clamp(1.2rem, 5cqw, 2.4rem);
