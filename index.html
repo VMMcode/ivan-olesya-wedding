@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#631318">
   <title>Иван и Олеся — приглашение на свадьбу</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/css/nice-select2.css">
-  <link rel="stylesheet" href="style.css?v=20261212-checked-fill-1">
+  <link rel="stylesheet" href="style.css?v=20261212-attendance-1">
   <script src="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/js/nice-select2.js" defer></script>
-  <script src="script.js?v=20261212-timing-column-1" defer></script>
+  <script src="script.js?v=20261212-attendance-1" defer></script>
   <link rel="preload" as="image" href="img/envelope-poster.webp?v=20261211-frame-match-3">
 </head>
 <body>
@@ -231,7 +231,7 @@
                 </label>
               </div>
             </fieldset>
-            <div class="rsvp__field">
+            <fieldset class="rsvp__field rsvp__preferences" data-attendance-dependent>
               <label class="rsvp__label" id="rsvp-drink-label" for="rsvp-drink">Предпочтения по напиткам</label>
               <div class="rsvp__select-wrap">
                 <select class="rsvp__control rsvp__select" id="rsvp-drink" name="drink" required>
@@ -246,7 +246,7 @@
                   <option value="non-alcoholic">Безалкогольные напитки</option>
                 </select>
               </div>
-            </div>
+            </fieldset>
             <!-- Включить после подключения сохранения ответов. -->
             <button class="btn rsvp__submit" type="submit" disabled>Отправить ответ</button>
           </form>

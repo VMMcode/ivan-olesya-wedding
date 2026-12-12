@@ -300,36 +300,54 @@
   });
 })();
 
-/* ===== Анкета: Nice Select 2 для выбора напитка ===== */
+/* ===== Анкета: выбор напитка зависит от присутствия ===== */
 (() => {
   const select = document.querySelector('#rsvp-drink');
-  if (!select || !window.NiceSelect) return;
-  const instance = window.NiceSelect.bind(select, {
+  if (!select) return;
+  const form = select.form;
+  const dependent = form.querySelector('[data-attendance-dependent]');
+  const instance = window.NiceSelect?.bind(select, {
     searchable: false,
     placeholder: 'Выберите напиток',
   });
-  select.parentElement.classList.add('is-enhanced');
+  if (instance) select.parentElement.classList.add('is-enhanced');
 
   function sync() {
+    if (!instance) return;
     instance.dropdown.classList.toggle('is-placeholder', !select.value);
+    instance.dropdown.querySelector('.current').textContent = select.value
+      ? select.selectedOptions[0].textContent
+      : 'Выберите напиток';
+    instance.dropdown.classList.toggle('disabled', select.disabled);
     instance.dropdown.setAttribute('aria-labelledby', 'rsvp-drink-label');
+    instance.dropdown.setAttribute('aria-disabled', String(select.disabled));
+    instance.dropdown.tabIndex = select.disabled ? -1 : 0;
   }
-
+  function syncAttendance() {
+    const declined = form.querySelector('[name="attendance"]:checked')?.value === 'no';
+    dependent.disabled = declined;
+    dependent.classList.toggle('is-muted', declined);
+    dependent.setAttribute('aria-disabled', String(declined));
+    select.disabled = declined;
+    select.required = !declined;
+    if (instance) instance.update();
+    sync();
+  }
+  function openDropdown(event) {
+    if (!instance) return;
+    event.preventDefault();
+    if (select.disabled) return;
+    instance.dropdown.focus();
+    if (!instance.dropdown.classList.contains('open')) instance.dropdown.click();
+  }
   select.addEventListener('change', sync);
-  select.addEventListener('invalid', event => {
-    event.preventDefault();
-    instance.dropdown.focus();
-    if (!instance.dropdown.classList.contains('open')) instance.dropdown.click();
+  select.addEventListener('invalid', openDropdown);
+  document.querySelector('label[for="rsvp-drink"]').addEventListener('click', openDropdown);
+  form.addEventListener('change', event => {
+    if (event.target.name === 'attendance') syncAttendance();
   });
-  document.querySelector('label[for="rsvp-drink"]').addEventListener('click', event => {
-    event.preventDefault();
-    instance.dropdown.focus();
-    if (!instance.dropdown.classList.contains('open')) instance.dropdown.click();
-  });
-  select.form.addEventListener('reset', () => {
-    queueMicrotask(() => { instance.update(); sync(); });
-  });
-  sync();
+  form.addEventListener('reset', () => queueMicrotask(syncAttendance));
+  syncAttendance();
 })();
 
 /* ===== Отсчёт до сбора гостей: 27 февраля 2027, 11:30 МСК ===== */

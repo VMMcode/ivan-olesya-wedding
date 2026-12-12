@@ -927,6 +927,11 @@ button {
   min-width: 0;
 }
 
+.rsvp__preferences { border: 0; }
+.rsvp__preferences.is-muted { opacity: .38; }
+.rsvp__preferences.is-muted .nice-select { pointer-events: none; }
+.rsvp__preferences .nice-select.disabled { opacity: 1; }
+
 .rsvp__label,
 .rsvp__legend {
   font: 400 clamp(1.6rem, 4.580152672cqw, 1.8rem)/1.3 var(--t-font);
