@@ -271,32 +271,32 @@
 
 /* ===== Дресс-код: палитра выплывает из-за девушки один раз ===== */
 (() => {
-  const scene = document.querySelector('[data-dresscode-scene]');
-  if (!scene) return;
-  const girl = scene.querySelector('.dresscode__girl');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (!girl || reducedMotion.matches || !('IntersectionObserver' in window)) return;
-  let observer;
+  document.querySelectorAll('[data-dresscode-scene]').forEach(scene => {
+    const girl = scene.querySelector('.dresscode__girl');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!girl || reducedMotion.matches || !('IntersectionObserver' in window)) return;
+    let observer;
 
-  function prepare() {
-    if (reducedMotion.matches || !girl.naturalWidth) return;
-    observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      scene.classList.add('is-visible');
-      observer.disconnect();
-    }, { threshold: 0.25, rootMargin: '0px 0px -10% 0px' });
-    scene.classList.add('is-palette-ready');
-    observer.observe(scene);
-  }
+    function prepare() {
+      if (reducedMotion.matches || !girl.naturalWidth) return;
+      observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        scene.classList.add('is-visible');
+        observer.disconnect();
+      }, { threshold: 0.25, rootMargin: '0px 0px -10% 0px' });
+      scene.classList.add('is-palette-ready');
+      observer.observe(scene);
+    }
 
-  // Собираем палитру за фигурой только после успешной загрузки девушки.
-  if (girl.complete) prepare();
-  else girl.addEventListener('load', prepare, { once: true });
+    // Собираем палитру за фигурой только после успешной загрузки девушки.
+    if (girl.complete) prepare();
+    else girl.addEventListener('load', prepare, { once: true });
 
-  reducedMotion.addEventListener('change', () => {
-    if (!reducedMotion.matches) return;
-    observer?.disconnect();
-    scene.classList.remove('is-palette-ready');
+    reducedMotion.addEventListener('change', () => {
+      if (!reducedMotion.matches) return;
+      observer?.disconnect();
+      scene.classList.remove('is-palette-ready');
+    });
   });
 })();
 
