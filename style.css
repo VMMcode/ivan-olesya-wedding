@@ -425,6 +425,7 @@ button {
 }
 
 .timeline__row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--timeline-column-gap);
@@ -471,14 +472,6 @@ button {
   pointer-events: none;
 }
 
-.timeline__cursor {
-  visibility: hidden;
-}
-
-.timeline.is-timing-ready .timeline__cursor {
-  visibility: visible;
-}
-
 .timeline.is-timing-ready .timeline__item {
   transition: transform 0.6s ease;
 }
@@ -488,8 +481,8 @@ button {
 }
 
 .timeline.is-timing-ready .timeline__icon {
-  opacity: 0.65;
-  filter: brightness(0.9);
+  opacity: 0.82;
+  filter: brightness(0.97);
   transition:
     opacity 0.6s ease,
     filter 0.6s ease,
@@ -595,7 +588,7 @@ button {
   z-index: 1;
   inset: 0;
   border: calc(1.6 * var(--location-unit)) solid transparent;
-  border-image: url("img/border.svg") 16 / 1 / 0 stretch;
+  border-image: url("img/border.svg?v=20261212-gold-1") 16 / 1 / 0 stretch;
   pointer-events: none;
 }
 
@@ -638,7 +631,7 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 1rem;
-  margin-top: -1px;
+  margin-top: -4px;
   padding: calc(1.6 * var(--location-unit)) calc(1.6 * var(--location-unit))
     calc(2 * var(--location-unit));
 }
@@ -950,7 +943,7 @@ button {
   border: 1px solid transparent;
   border-radius: 0;
   /* SVG с небольшими вырезами; толщина линии не масштабируется. */
-  background: url("img/rsvp-input-border.svg") center / 100% 100% no-repeat border-box;
+  background: url("img/rsvp-input-border.svg?v=20261212-gold-1") center / 100% 100% no-repeat border-box;
   color: var(--accent-secondary-color);
   font: 400 1.6rem/1.3 var(--t-font);
 }
@@ -1063,7 +1056,7 @@ button {
   padding: 1rem 2.8rem 1rem 1.3rem;
   border: 1px solid transparent;
   border-radius: 0;
-  background: url("img/rsvp-input-border.svg") center / 100% 100% no-repeat border-box;
+  background: url("img/rsvp-input-border.svg?v=20261212-gold-1") center / 100% 100% no-repeat border-box;
   color: var(--accent-secondary-color);
   font: 400 1.6rem/1.3 var(--t-font);
   white-space: normal;
@@ -1268,7 +1261,7 @@ button {
   min-width: 0;
   aspect-ratio: 1;
   padding: 0.5rem 0.2rem;
-  background: url("img/countdown-frame.svg") center / 100% 100% no-repeat;
+  background: url("img/countdown-frame.svg?v=20261212-gold-1") center / 100% 100% no-repeat;
 }
 
 .countdown__value {
@@ -1322,29 +1315,36 @@ button {
 
 /* --- Общий ритм открытки и читаемые центральные области --- */
 .timeline {
-  --timeline-gap: 3.4rem;
-  --timeline-column-gap: 3.8rem;
+  --timeline-gap: clamp(2.8rem, 8.6cqw, 3.8rem);
+  --timeline-icon-size: min(18cqw, 8rem);
+  --timeline-column-gap: min(5cqw, 2.8rem);
   padding-top: 5rem;
   background: transparent;
 }
-.timeline__container { padding-inline: clamp(2.4rem, 7cqw, 3.6rem); }
+.timeline__container { padding-inline: clamp(1.6rem, 4.5cqw, 2.4rem); }
 .timeline__title, .location__title, .dresscode__title,
 .rsvp__title, .contacts__title {
   font-size: clamp(4rem, 11.6cqw, 5.2rem);
   line-height: 1.08;
 }
 .timeline__body { margin-block: 2.4rem; }
-.timeline__text { font-size: 1.6rem; line-height: 1.45; }
+.timeline__text {
+  --timeline-label-size: min(1.6rem, 4cqw);
+  font-size: var(--timeline-label-size);
+  line-height: 1.45;
+}
+
+.timeline__text > span { display: block; white-space: nowrap; }
 .timeline__time { font-size: 3.8rem; line-height: 1.15; }
 .timeline__note {
   width: 100%;
   margin-top: 1.6rem;
   padding: 1.6rem 1.2rem;
   border: 1.2rem solid transparent;
-  border-image: url("img/border.svg") 16 / 1 / 0 stretch;
+  border-image: url("img/border.svg?v=20261212-gold-1") 16 / 1 / 0 stretch;
   background: rgb(255 250 240 / 60%);
 }
-.timeline__note-text { font-size: 1.4rem; line-height: 1.55; }
+.timeline__note-text { font-size: 1.3rem; line-height: 1.55; }
 .timeline__ribbon { margin-top: 2.4rem; }
 .location { padding-top: 3.6rem; }
 .location__cards { gap: 3.2rem; margin-top: 2.4rem; }
@@ -1383,6 +1383,48 @@ button {
 .countdown__value { font-size: clamp(2.4rem, 7.1cqw, 3.4rem); }
 .countdown__label { font-size: 1.4rem; }
 .countdown__decor { margin-top: 2.4rem; }
+
+/* --- Точки программы остаются на своих местах при смене активности. --- */
+.timeline__dot {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: calc(var(--timeline-icon-size) + var(--timeline-column-gap) / 2);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-color);
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform .6s ease;
+}
+.timeline.is-timing-ready .timeline__row.is-active .timeline__dot {
+  transform: translate(-50%, -50%) scale(1.45);
+}
+/* --- Золотая фольга: рамки толщиной 3–4px с металлическими бликами. --- */
+@property --gold-angle { syntax: '<angle>'; initial-value: 115deg; inherits: false; }
+:root {
+  --gold-stops: #89511d, #d9a64b 14%, #fff5c8 27%, #cd9131 34%, #a56a27 48%, #f3d683 62%, #fff9de 70%, #c38a32 79%, #8d561d;
+  --gold-foil: linear-gradient(115deg, var(--gold-stops));
+}
+.btn {
+  border-width: 4px;
+  background: linear-gradient(var(--accent-color), var(--accent-color)) padding-box, linear-gradient(var(--gold-angle), var(--gold-stops)) border-box;
+  animation: gold-foil-shift 9s ease-in-out infinite alternate;
+}
+@keyframes gold-foil-shift { from { --gold-angle: 105deg; } to { --gold-angle: 255deg; } }
+.rsvp__radio {
+  border: 4px solid transparent;
+  background: linear-gradient(var(--bg-color), var(--bg-color)) padding-box, var(--gold-foil) border-box;
+}
+.rsvp__radio:checked { background: var(--gold-foil) border-box; }
+.rsvp__select-wrap .nice-select-dropdown {
+  border: 4px solid transparent;
+  background: linear-gradient(var(--bg-color), var(--bg-color)) padding-box, var(--gold-foil) border-box;
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline__dot, .timeline__item, .timeline__time, .timeline__icon { transition: none !important; }
+  .btn { animation: none; }
+}
 
 /* --- Конверт: блокировка страницы и непрозрачный фон под панелями Safari --- */
 html.is-envelope-open {

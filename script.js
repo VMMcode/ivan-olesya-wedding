@@ -193,117 +193,22 @@
 })();
 
 
-/* ===== Переход замка между первым экраном и приглашением ===== */
-/* ===== Программа дня: активный пункт и точка на SVG-пути ===== */
+/* ===== Программа дня: активный пункт и его неподвижная точка ===== */
 (() => {
   const section = document.querySelector('[data-timeline]');
   if (!section) return;
   const list = section.querySelector('.timeline__list');
   const items = [...section.querySelectorAll('[data-timeline-item]')];
   const svg = section.querySelector('[data-timeline-svg]');
-  const cursor = section.querySelector('[data-timeline-cursor]');
-  let path = section.querySelector('[data-timeline-path]');
-  if (!list || !items.length || !svg || !cursor || !path) return;
+  if (!list || !items.length || !svg) return;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let frame = 0;
   let centers = [];
-  let fractions = items.map((_, i) => i / Math.max(1, items.length - 1));
-  let length = 0;
-  let markerScaleX = 1;
-  let markerScaleY = 1;
-  let stops = [];
+  let frame = 0;
   let activeIndex = -1;
-  let currentFraction = 0;
-  let motionFrame = 0;
-  let motion = null;
-  const moveDuration = 600;
-
-  function measure() {
-    centers = items.map(item => {
-      const rect = item.getBoundingClientRect();
-      return rect.top + window.scrollY + rect.height / 2;
-    });
-    const bodyRect = list.getBoundingClientRect();
-    svg.style.top = `${centers[0] - window.scrollY - bodyRect.top}px`;
-    svg.style.height = `${Math.max(1, centers.at(-1) - centers[0])}px`;
-    length = path.getTotalLength();
-    // Компенсируем растяжение SVG, чтобы круг оставался диаметром 8 CSS px.
-    const matrix = svg.getScreenCTM();
-    markerScaleX = matrix ? 1 / Math.max(0.001, Math.hypot(matrix.a, matrix.b)) : 1;
-    markerScaleY = matrix ? 1 / Math.max(0.001, Math.hypot(matrix.c, matrix.d)) : 1;
-    // Координаты остановок кешируем при измерении, без чтения DOM на каждом кадре.
-    stops = [...section.querySelectorAll('[data-timeline-stops] circle')].map(element => ({
-      element,
-      x: Number(element.getAttribute('cx')),
-      y: Number(element.getAttribute('cy')),
-    }));
-    stops.forEach(stop => stop.element.setAttribute('r', '2'));
-    render();
-  }
-
-  function updateStops(reset = false) {
-    stops.forEach(({ element, x, y }, index) => {
-      const fraction = fractions[index] ?? index / Math.max(1, stops.length - 1);
-      const before = index > 0 ? Math.abs(fraction - fractions[index - 1]) : Infinity;
-      const after = index < fractions.length - 1 ? Math.abs(fractions[index + 1] - fraction) : Infinity;
-      const interval = Math.max(0.000001, Math.min(before, after));
-      const proximity = reset ? 0 : Math.max(0, 1 - Math.abs(currentFraction - fraction) / (interval * 0.35));
-      const eased = proximity * proximity * (3 - 2 * proximity);
-      // Лёгкое увеличение до 1.4: точка встречает маркер и уменьшается вслед за ним.
-      const scale = 1 + 0.4 * eased;
-      element.setAttribute('transform', `translate(${x} ${y}) scale(${markerScaleX * scale} ${markerScaleY * scale}) translate(${-x} ${-y})`);
-    });
-  }
-
-  function placeCursor() {
-    const point = path.getPointAtLength(currentFraction * length);
-    cursor.setAttribute('transform', `translate(${point.x} ${point.y}) scale(${markerScaleX} ${markerScaleY})`);
-    updateStops();
-  }
-
-  function animateCursor(now) {
-    motionFrame = 0;
-    if (!motion) return;
-    const progress = Math.max(0, Math.min(1, (now - motion.startedAt) / moveDuration));
-    const eased = progress * progress * (3 - 2 * progress);
-    currentFraction = motion.from + (motion.to - motion.from) * eased;
-    placeCursor();
-    if (progress < 1) motionFrame = requestAnimationFrame(animateCursor);
-    else motion = null;
-  }
-
-  function moveCursorTo(target) {
-    // Скролл внутри того же активного пункта не перезапускает движение.
-    if (motion && motion.to === target) {
-      placeCursor();
-      return;
-    }
-    if (motionFrame) cancelAnimationFrame(motionFrame);
-    motionFrame = 0;
-    motion = null;
-    if (Math.abs(currentFraction - target) < 0.000001) {
-      currentFraction = target;
-      placeCursor();
-      return;
-    }
-    // Новая цель при быстром скролле берётся из текущей позиции без скачка.
-    motion = { from: currentFraction, to: target, startedAt: performance.now() };
-    motionFrame = requestAnimationFrame(animateCursor);
-  }
 
   function render() {
     frame = 0;
-    if (!centers.length || !length) return;
-    if (reducedMotion.matches) {
-      if (motionFrame) cancelAnimationFrame(motionFrame);
-      motionFrame = 0;
-      motion = null;
-      section.classList.remove('is-timing-ready');
-      items.forEach(item => item.classList.remove('is-active'));
-      updateStops(true);
-      activeIndex = -1;
-      return;
-    }
+    if (!centers.length) return;
     const center = window.scrollY + window.innerHeight / 2;
     let nearest = 0;
     centers.forEach((value, i) => {
@@ -314,54 +219,22 @@
       items[nearest].classList.add('is-active');
       activeIndex = nearest;
     }
-    moveCursorTo(fractions[nearest]);
-    section.classList.add('is-timing-ready');
+    section.classList.toggle('is-timing-ready', !reducedMotion.matches);
+  }
+
+  function measure() {
+    centers = items.map(item => {
+      const rect = item.getBoundingClientRect();
+      return rect.top + window.scrollY + rect.height / 2;
+    });
+    const body = list.getBoundingClientRect();
+    svg.style.top = `${centers[0] - window.scrollY - body.top}px`;
+    svg.style.height = `${Math.max(1, centers.at(-1) - centers[0])}px`;
+    render();
   }
 
   function schedule() {
     if (!frame) frame = requestAnimationFrame(render);
-  }
-
-  /* Внешний файл содержит только геометрию; inline-путь остаётся запасным. */
-  async function loadPath() {
-    try {
-      const response = await fetch(svg.dataset.src);
-      if (!response.ok) return;
-      const source = new DOMParser().parseFromString(await response.text(), 'image/svg+xml');
-      const sourcePath = source.querySelector('[data-timeline-path], path');
-      const sourceStops = [...source.querySelectorAll('circle:not([data-timeline-cursor])')];
-      const viewBox = source.documentElement.getAttribute('viewBox');
-      if (!sourcePath || !viewBox) return;
-      // Копируем геометрию без переноса скриптов и обработчиков из SVG.
-      path.setAttribute('d', sourcePath.getAttribute('d'));
-      svg.setAttribute('viewBox', viewBox);
-      if (sourceStops.length === items.length) {
-        const stops = section.querySelector('[data-timeline-stops]');
-        stops.replaceChildren(...sourceStops.map(stop => {
-          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          for (const attr of ['cx', 'cy']) circle.setAttribute(attr, stop.getAttribute(attr) || '0');
-          circle.setAttribute('r', '2');
-          return circle;
-        }));
-        // Находим каждую остановку вдоль пути, как в примере с сердечком.
-        const total = path.getTotalLength();
-        fractions = sourceStops.map(stop => {
-          const x = Number(stop.getAttribute('cx'));
-          const y = Number(stop.getAttribute('cy'));
-          let best = 0;
-          let distance = Infinity;
-          for (let step = 0; step <= 1200; step++) {
-            const p = path.getPointAtLength(total * step / 1200);
-            const d = (p.x - x) ** 2 + (p.y - y) ** 2;
-            if (d < distance) { distance = d; best = step / 1200; }
-          }
-          return best;
-        });
-      }
-      measure();
-    } catch {
-      // При недоступном файле работает встроенная линия с точками.
-    }
   }
 
   window.addEventListener('scroll', schedule, { passive: true });
@@ -372,7 +245,6 @@
   if (document.fonts) document.fonts.ready.then(measure);
   window.addEventListener('load', measure, { once: true });
   measure();
-  loadPath();
 })();
 
 /* ===== Дресс-код: палитра выплывает из-за девушки один раз ===== */
