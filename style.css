@@ -770,12 +770,14 @@ button {
 }
 
 /* Каждая строка образует пару слева и справа от девушки. */
-.dresscode__swatch--gray {
+.dresscode__swatch--blue {
   --swatch-x: calc(-10 * var(--dresscode-unit) - var(--swatch-spread));
   --swatch-y: calc(-10 * var(--dresscode-unit));
   --swatch-delay: 0s;
-  background-color: #9c9fa1;
-  background-image: url("img/dresscode-gray.webp");
+  background-color: #4678b5;
+  background-image: url("img/dresscode-navy.webp");
+  /* Осветляем ткань до синего, сохраняя складки и фактуру. */
+  filter: contrast(0.85) brightness(2) saturate(1.8);
 }
 
 .dresscode__swatch--light-blue {
@@ -802,12 +804,14 @@ button {
   background-image: url("img/dresscode-brown.webp");
 }
 
-.dresscode__swatch--navy {
+.dresscode__swatch--gray {
   --swatch-x: calc(-8 * var(--dresscode-unit) - var(--swatch-spread));
   --swatch-y: calc(10 * var(--dresscode-unit));
   --swatch-delay: 0.48s;
-  background-color: #243650;
-  background-image: url("img/dresscode-navy.webp");
+  background-color: #cbd0d5;
+  background-image: url("img/dresscode-gray.webp");
+  /* Светлое нейтральное серебро с мягкими тенями. */
+  filter: grayscale(1) contrast(0.6) brightness(1.45);
 }
 
 .dresscode__swatch--green {
@@ -846,33 +850,6 @@ button {
     transform: translate(-50%, -50%) translate(var(--swatch-x), var(--swatch-y));
     transition: none;
   }
-}
-
-/* Keep the lower pair clear of the wider medieval skirt silhouette. */
-.dresscode--medieval .dresscode__swatch--navy {
-  --swatch-x: calc(-10 * var(--dresscode-unit) - var(--swatch-spread));
-}
-.dresscode--medieval .dresscode__swatch--green {
-  --swatch-x: calc(10 * var(--dresscode-unit) + var(--swatch-spread));
-}
-
-/* Alternate medieval dress code: foil rings preserve the fabric swatches. */
-.dresscode--medieval .dresscode__swatch::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 2px;
-  border-radius: inherit;
-  background: linear-gradient(var(--gold-angle), var(--gold-stops));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: gold-foil-shift 9s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .dresscode--medieval .dresscode__swatch::after { animation: none; }
 }
 
 /* --- Анкета гостя --- */
@@ -1165,6 +1142,13 @@ button {
   max-width: 100%;
   margin-top: 1rem;
 }
+
+.rsvp__status {
+  width: 100%;
+  text-align: center;
+}
+
+.rsvp__status:empty { display: none; }
 
 .rsvp__submit:disabled,
 .contacts__button:disabled {

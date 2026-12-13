@@ -26,9 +26,9 @@
   <meta name="twitter:image" content="https://vmmcode.github.io/ivan-olesya-wedding/img/og-cover-20261212.jpg">
   <meta name="twitter:image:alt" content="Иван и Олеся, 27 февраля 2027 — замок, бордовый бархат и золотой декор.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/css/nice-select2.css">
-  <link rel="stylesheet" href="style.css?v=20261212-ribbon-countdown-gap-1">
+  <link rel="stylesheet" href="style.css?v=20261213-rsvp-1">
   <script src="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/js/nice-select2.js" defer></script>
-  <script src="script.js?v=20261212-dresscode-medieval-1" defer></script>
+  <script src="script.js?v=20261213-rsvp-1" defer></script>
   <link rel="preload" as="image" href="img/envelope-poster.webp?v=20261211-frame-match-3">
 </head>
 <body>
@@ -210,11 +210,11 @@
           <p class="text dresscode__text">Мы очень ждём и с удовольствием готовимся к этому незабываемому дню! Поддержите нас вашими улыбками и объятиями, а также красивыми нарядами в палитре торжества:</p>
           <div class="dresscode__scene" data-dresscode-scene>
             <ul class="dresscode__palette" role="list" aria-label="Рекомендуемые цвета нарядов">
-              <li class="dresscode__swatch dresscode__swatch--gray" aria-label="Серый"></li>
+              <li class="dresscode__swatch dresscode__swatch--blue" aria-label="Синий"></li>
               <li class="dresscode__swatch dresscode__swatch--light-blue" aria-label="Голубой"></li>
               <li class="dresscode__swatch dresscode__swatch--beige" aria-label="Бежевый"></li>
               <li class="dresscode__swatch dresscode__swatch--brown" aria-label="Коричневый"></li>
-              <li class="dresscode__swatch dresscode__swatch--navy" aria-label="Тёмно-синий"></li>
+              <li class="dresscode__swatch dresscode__swatch--gray" aria-label="Серебристый"></li>
               <li class="dresscode__swatch dresscode__swatch--green" aria-label="Зелёный"></li>
             </ul>
             <img class="dresscode__girl" src="img/dresscode-girl.webp" alt="" loading="lazy">
@@ -223,29 +223,6 @@
       </div>
     </section>
     <!-- Дресс-код: конец -->
-
-    <!-- Дресс-код: средневековый вариант — начало -->
-    <section class="dresscode dresscode--medieval" id="dresscode-medieval" aria-labelledby="dresscode-medieval-title">
-      <div class="container dresscode__container">
-        <div class="dresscode__inner">
-          <h2 class="title dresscode__title" id="dresscode-medieval-title">Дресс-код</h2>
-          <img class="dresscode__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
-          <p class="text dresscode__text">Мы очень ждём и с удовольствием готовимся к этому незабываемому дню! Поддержите нас вашими улыбками и объятиями, а также красивыми нарядами в палитре торжества:</p>
-          <div class="dresscode__scene" data-dresscode-scene>
-            <ul class="dresscode__palette" role="list" aria-label="Рекомендуемые цвета нарядов">
-              <li class="dresscode__swatch dresscode__swatch--gray" aria-label="Серый"></li>
-              <li class="dresscode__swatch dresscode__swatch--light-blue" aria-label="Голубой"></li>
-              <li class="dresscode__swatch dresscode__swatch--beige" aria-label="Бежевый"></li>
-              <li class="dresscode__swatch dresscode__swatch--brown" aria-label="Коричневый"></li>
-              <li class="dresscode__swatch dresscode__swatch--navy" aria-label="Тёмно-синий"></li>
-              <li class="dresscode__swatch dresscode__swatch--green" aria-label="Зелёный"></li>
-            </ul>
-            <img class="dresscode__girl" src="img/dresscode-girl-medieval-pink.webp" alt="" loading="lazy">
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- Дресс-код: средневековый вариант — конец -->
 
     <!-- Анкета гостя: начало -->
     <section class="rsvp" id="rsvp" aria-labelledby="rsvp-title" tabindex="-1">
@@ -256,7 +233,7 @@
         <div class="rsvp__inner">
           <h2 class="title rsvp__title" id="rsvp-title">Анкета гостя</h2>
           <img class="rsvp__divider" src="img/divider.webp" width="90" height="30" alt="" loading="lazy">
-          <form class="rsvp__form" method="post" data-rsvp-form>
+          <form class="rsvp__form" action="/api/rsvp" method="post" data-rsvp-form>
             <div class="rsvp__field">
               <label class="rsvp__label" for="rsvp-name">Ваши имя и фамилия</label>
               <input class="rsvp__control" id="rsvp-name" name="name" type="text" placeholder="Иван Иванов" autocomplete="name" maxlength="120" required>
@@ -290,8 +267,8 @@
                 </select>
               </div>
             </fieldset>
-            <!-- Включить после подключения сохранения ответов. -->
-            <button class="btn rsvp__submit" type="submit" disabled>Отправить ответ</button>
+            <button class="btn rsvp__submit" type="submit">Отправить ответ</button>
+            <p class="text rsvp__status" data-rsvp-status role="status" aria-live="polite" aria-atomic="true"></p>
           </form>
         </div>
       </div>

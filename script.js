@@ -350,6 +350,55 @@
   syncAttendance();
 })();
 
+/* ===== Анкета: отправка через Vercel в Google Таблицу ===== */
+(() => {
+  const form = document.querySelector('[data-rsvp-form]');
+  if (!form) return;
+  const button = form.querySelector('[type="submit"]');
+  const status = form.querySelector('[data-rsvp-status]');
+  const nameField = form.elements.namedItem('name');
+  let pending = false;
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (pending) return;
+    nameField.value = nameField.value.trim();
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const attendance = data.get('attendance');
+    const payload = {
+      name: data.get('name'),
+      attendance,
+      drink: attendance === 'yes' ? data.get('drink') : '',
+    };
+    pending = true;
+    form.setAttribute('aria-busy', 'true');
+    button.setAttribute('aria-disabled', 'true');
+    button.textContent = 'Отправляем…';
+    status.textContent = '';
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(18000),
+      });
+      const result = await response.json();
+      if (!response.ok || result?.ok !== true) throw new Error('Save not confirmed');
+      form.reset();
+      status.textContent = 'Спасибо! Ваш ответ сохранён. Иван и Олеся будут рады его получить.';
+    } catch {
+      // Поля сохраняются, чтобы гость мог повторить отправку.
+      status.textContent = 'Не удалось подтвердить сохранение ответа. Пожалуйста, попробуйте ещё раз чуть позже.';
+    } finally {
+      pending = false;
+      form.removeAttribute('aria-busy');
+      button.removeAttribute('aria-disabled');
+      button.textContent = 'Отправить ответ';
+    }
+  });
+})();
+
 /* ===== Отсчёт до сбора гостей: 27 февраля 2027, 11:30 МСК ===== */
 (() => {
   const section = document.querySelector('[data-countdown]');
