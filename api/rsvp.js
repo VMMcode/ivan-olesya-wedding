@@ -19,14 +19,19 @@ module.exports = async function rsvp(req, res) {
   let data;
   try {
     const raw = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
-    if (!raw || Buffer.byteLength(raw, 'utf8') > 2048) throw new Error('Invalid size');
+    if (!raw || Buffer.byteLength(raw, 'utf8') > 8192) throw new Error('Invalid size');
     data = typeof req.body === 'string' ? JSON.parse(raw) : req.body;
   } catch {
     return res.status(400).json({ ok: false, error: 'INVALID_BODY' });
   }
   const name = typeof data?.name === 'string' ? data.name.trim() : '';
   const attendance = data?.attendance;
+  const companionNames = attendance === 'yes' ? (data?.companionNames ?? '') : '';
+  const hasChildren = attendance === 'yes' ? (data?.hasChildren ?? null) : null;
   if (!name || name.length > 120 || /[\u0000-\u001f\u007f]/.test(name)
+      || typeof companionNames !== 'string' || companionNames.length > 1000
+      || /[\u0000-\u001f\u007f]/.test(companionNames)
+      || (hasChildren !== null && !['yes', 'no'].includes(hasChildren))
       || !['yes', 'no'].includes(attendance)
       || (attendance === 'yes' && !DRINKS.has(data.drink))) {
     return res.status(400).json({ ok: false, error: 'INVALID_FIELDS' });
@@ -44,9 +49,9 @@ module.exports = async function rsvp(req, res) {
     try {
       const sql = neon(process.env.DATABASE_URL);
       await sql.query(
-        `INSERT INTO rsvp_responses (id, full_name, attendance, drink)
-         VALUES ($1, $2, $3, $4)`,
-        [id, name, attendance === 'yes', drink],
+        `INSERT INTO rsvp_responses (id, full_name, attendance, drink, companion_names, has_children)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [id, name, attendance === 'yes', drink, companionNames.trim(), hasChildren === null ? null : hasChildren === 'yes'],
         { fetchOptions: { signal: AbortSignal.timeout(5000) } },
       );
       return sql;
@@ -64,11 +69,14 @@ module.exports = async function rsvp(req, res) {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        body: JSON.stringify({ name, attendance, drink, secret }),
+        body: JSON.stringify({ name, attendance, drink, companionNames: companionNames.trim(), hasChildren, secret }),
         signal: AbortSignal.timeout(12000),
       });
       const result = await response.json();
-      return { ok: response.ok && result?.ok === true, status: 502 };
+      // Подтверждение версии исключает потерю новых полей в старом Apps Script.
+      const needsNewFields = companionNames.trim() !== '' || hasChildren !== null;
+      return { ok: response.ok && result?.ok === true
+        && (!needsNewFields || result?.schemaVersion === 2), status: 502 };
     } catch {
       return { ok: false, status: 502 };
     }

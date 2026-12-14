@@ -300,12 +300,12 @@
   });
 })();
 
-/* ===== Анкета: выбор напитка зависит от присутствия ===== */
+/* ===== Анкета: дополнительные вопросы зависят от присутствия ===== */
 (() => {
   const select = document.querySelector('#rsvp-drink');
   if (!select) return;
   const form = select.form;
-  const dependent = form.querySelector('[data-attendance-dependent]');
+  const dependents = form.querySelectorAll('[data-attendance-dependent]');
   const instance = window.NiceSelect?.bind(select, {
     searchable: false,
     placeholder: 'Выберите напиток',
@@ -325,9 +325,14 @@
   }
   function syncAttendance() {
     const declined = form.querySelector('[name="attendance"]:checked')?.value === 'no';
-    dependent.disabled = declined;
-    dependent.classList.toggle('is-muted', declined);
-    dependent.setAttribute('aria-disabled', String(declined));
+    dependents.forEach(dependent => {
+      dependent.disabled = declined;
+      dependent.classList.toggle('is-muted', declined);
+      dependent.setAttribute('aria-disabled', String(declined));
+      dependent.querySelectorAll('[name="hasChildren"]').forEach(input => {
+        input.required = !declined;
+      });
+    });
     select.disabled = declined;
     select.required = !declined;
     if (instance) instance.update();
@@ -370,6 +375,8 @@
       name: data.get('name'),
       attendance,
       drink: attendance === 'yes' ? data.get('drink') : '',
+      companionNames: attendance === 'yes' ? (data.get('companionNames') || '').trim() : '',
+      hasChildren: attendance === 'yes' ? data.get('hasChildren') : null,
     };
     pending = true;
     form.setAttribute('aria-busy', 'true');
