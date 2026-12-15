@@ -1,6 +1,6 @@
 'use strict';
 
-/* --- Музыка: исходная запись и перекрытие соседних повторов --- */
+/* --- Музыка: запуск HTML audio жестом, плавный повтор при доступном Web Audio --- */
 const invitationMusic = (() => {
   const music = document.querySelector('[data-music]');
   const sound = document.querySelector('[data-sound]');
@@ -14,99 +14,143 @@ const invitationMusic = (() => {
   let nextStart = 0;
   let fade = 4;
 
+  function playbackSession() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch { /* На старых iOS API отсутствует; HTML audio остаётся доступен. */ }
+  }
+
   function updateSound() {
-    const playing = native ? !music.paused && !music.error
-      : wanted && started && context?.state === 'running';
+    const playing = started && !native
+      ? wanted && context?.state === 'running'
+      : !music.paused && !music.error;
     sound.setAttribute('aria-pressed', String(Boolean(playing)));
-    sound.setAttribute('aria-busy', String(Boolean(loading && !buffer && !native)));
     sound.title = playing ? 'Выключить музыку' : 'Включить музыку';
   }
 
-  function schedule(start, first) {
-    const source = context.createBufferSource();
-    const gain = context.createGain();
-    source.buffer = buffer;
-    source.connect(gain);
-    gain.connect(context.destination);
-    // Первый проход сохраняет оригинальное вступление из тишины.
-    gain.gain.setValueAtTime(first ? 1 : 0, start);
-    if (!first) gain.gain.linearRampToValueAtTime(1, start + fade);
-    gain.gain.setValueAtTime(1, start + buffer.duration - fade);
-    gain.gain.linearRampToValueAtTime(0, start + buffer.duration);
-    source.onended = () => {
-      source.disconnect();
-      gain.disconnect();
-      fillSchedule();
-    };
-    source.start(start);
-    source.stop(start + buffer.duration);
-    nextStart = start + buffer.duration - fade;
-  }
-
-  function fillSchedule() {
-    if (!buffer || !started || native) return;
-    // Запас расписания: стык не зависит от JS-таймера в фоновой вкладке.
-    while (nextStart < context.currentTime + 120) schedule(nextStart, false);
+  function mediaPlay() {
+    try {
+      music.play().catch(() => {
+        // Если Web Audio уже играет, отказ запасного элемента не мешает ему.
+        if (!started || native) wanted = false;
+        updateSound();
+      });
+    } catch { updateSound(); }
   }
 
   function nativePlay() {
     native = true;
-    if (context) context.close().catch(() => {});
-    if (wanted) music.play().catch(() => { wanted = false; updateSound(); });
+    if (context && context.state !== 'closed') context.close().catch(() => {});
+    if (wanted && music.paused) mediaPlay();
+    updateSound();
+  }
+
+  function schedule(start, first, offset = 0) {
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    const remaining = buffer.duration - offset;
+    source.buffer = buffer;
+    source.connect(gain);
+    gain.connect(context.destination);
+    gain.gain.setValueAtTime(first ? 1 : 0, start);
+    if (!first) gain.gain.linearRampToValueAtTime(1, start + fade);
+    gain.gain.setValueAtTime(1, start + remaining - fade);
+    gain.gain.linearRampToValueAtTime(0, start + remaining);
+    source.onended = () => { source.disconnect(); gain.disconnect(); fillSchedule(); };
+    source.start(start, offset);
+    source.stop(start + remaining);
+    nextStart = start + remaining - fade;
+  }
+
+  function fillSchedule() {
+    if (!buffer || !started || native) return;
+    while (nextStart < context.currentTime + 120) schedule(nextStart, false);
+  }
+
+  function startGraph() {
+    if (!wanted || native || started || !buffer) return;
+    if (context.state !== 'running') return nativePlay();
+    // Продолжаем с позиции HTML audio, не перезапускаем тихое вступление.
+    const offset = music.currentTime || 0;
+    if (offset >= buffer.duration - fade) return nativePlay();
+    schedule(context.currentTime + 0.01, true, offset);
+    started = true;
+    fillSchedule();
+    music.pause();
     updateSound();
   }
 
   function play() {
     wanted = true;
-    if (native) return nativePlay();
+    playbackSession();
+    // Важно для Safari: настоящий media.play() прямо внутри жеста,
+    // а не после fetch/decodeAudioData, когда разрешение жеста уже потеряно.
+    if (!started || native) mediaPlay();
+    if (native) return;
     try {
       if (!context) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (!AudioContext) return nativePlay();
         context = new AudioContext();
         context.addEventListener('statechange', updateSound);
+        // Разблокировка Web Audio в том же жесте, до загрузки файла.
+        const unlock = context.createBufferSource();
+        unlock.buffer = context.createBuffer(1, 1, context.sampleRate);
+        unlock.connect(context.destination);
+        unlock.onended = () => unlock.disconnect();
+        unlock.start();
       }
-      // Разблокировка звука непосредственно в обработчике нажатия.
-      context.resume().then(updateSound).catch(nativePlay);
-      if (buffer) {
-        fillSchedule();
+      context.resume().then(() => {
+        if (!wanted) return;
+        if (context.state !== 'running') return nativePlay();
+        startGraph();
         updateSound();
-        return;
-      }
+      }).catch(nativePlay);
       if (!loading) {
         loading = fetch(music.currentSrc || music.src)
           .then(response => {
             if (!response.ok) throw new Error('Audio unavailable');
             return response.arrayBuffer();
           })
-          .then(bytes => context.decodeAudioData(bytes))
+          .then(bytes => native ? null : context.decodeAudioData(bytes))
           .then(decoded => {
             if (native) return;
-            if (!Number.isFinite(decoded.duration) || decoded.duration < 1) throw new Error('Invalid audio');
+            if (!decoded || !Number.isFinite(decoded.duration) || decoded.duration < 1) throw new Error('Invalid audio');
             buffer = decoded;
             fade = Math.min(4, buffer.duration / 4);
-            started = true;
-            schedule(context.currentTime + 0.05, true);
-            fillSchedule();
-            if (!wanted) context.suspend().catch(() => {});
+            startGraph();
           })
-          .catch(nativePlay)
-          .finally(updateSound);
+          .catch(nativePlay);
       }
-      updateSound();
     } catch { nativePlay(); }
+    updateSound();
+  }
+
+  function recover() {
+    if (!wanted) return;
+    playbackSession();
+    if (native || !started) {
+      if (music.paused) mediaPlay();
+    } else if (context.state !== 'running') {
+      context.resume().then(updateSound).catch(updateSound);
+    }
   }
 
   sound.addEventListener('click', () => {
-    if (!wanted) return play();
+    const interrupted = started && !native
+      ? context.state !== 'running'
+      : music.paused;
+    if (!wanted || interrupted) return play();
     wanted = false;
-    if (native) music.pause();
-    else context?.suspend().then(updateSound).catch(updateSound);
+    music.pause();
+    if (context && !native) context.suspend().then(updateSound).catch(updateSound);
     updateSound();
   });
   music.addEventListener('playing', updateSound);
   music.addEventListener('pause', updateSound);
-  music.addEventListener('error', () => { if (native) wanted = false; updateSound(); });
+  music.addEventListener('error', updateSound);
+  document.addEventListener('invitation:opened', recover);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) recover(); });
   sound.hidden = false;
   updateSound();
   return { play };
@@ -194,6 +238,7 @@ const invitationMusic = (() => {
       if (audioSession?.type === 'ambient') audioSession.type = previousAudioType;
     } catch { /* Не блокируем открытие приглашения из-за AudioSession. */ }
     envelope.hidden = true;
+    document.dispatchEvent(new Event('invitation:opened'));
     page.inert = false;
     page.removeAttribute('aria-hidden');
     root.classList.remove('is-envelope-open', 'is-invitation-revealing');
