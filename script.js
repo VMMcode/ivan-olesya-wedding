@@ -1,31 +1,112 @@
 'use strict';
 
-/* --- Музыка: запуск жестом гостя, пауза/возобновление, готовый loop-трек --- */
+/* --- Музыка: исходная запись и перекрытие соседних повторов --- */
 const invitationMusic = (() => {
   const music = document.querySelector('[data-music]');
   const sound = document.querySelector('[data-sound]');
   if (!music || !sound) return null;
+  let context;
+  let buffer;
+  let loading;
+  let wanted = false;
+  let native = false;
+  let started = false;
+  let nextStart = 0;
+  let fade = 4;
 
   function updateSound() {
-    const playing = !music.paused && !music.error;
-    sound.setAttribute('aria-pressed', String(playing));
+    const playing = native ? !music.paused && !music.error
+      : wanted && started && context?.state === 'running';
+    sound.setAttribute('aria-pressed', String(Boolean(playing)));
+    sound.setAttribute('aria-busy', String(Boolean(loading && !buffer && !native)));
     sound.title = playing ? 'Выключить музыку' : 'Включить музыку';
   }
 
-  function play() {
-    try {
-      const playback = music.play();
-      if (playback) playback.catch(updateSound);
-    } catch { updateSound(); }
+  function schedule(start, first) {
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    source.buffer = buffer;
+    source.connect(gain);
+    gain.connect(context.destination);
+    // Первый проход сохраняет оригинальное вступление из тишины.
+    gain.gain.setValueAtTime(first ? 1 : 0, start);
+    if (!first) gain.gain.linearRampToValueAtTime(1, start + fade);
+    gain.gain.setValueAtTime(1, start + buffer.duration - fade);
+    gain.gain.linearRampToValueAtTime(0, start + buffer.duration);
+    source.onended = () => {
+      source.disconnect();
+      gain.disconnect();
+      fillSchedule();
+    };
+    source.start(start);
+    source.stop(start + buffer.duration);
+    nextStart = start + buffer.duration - fade;
   }
 
+  function fillSchedule() {
+    if (!buffer || !started || native) return;
+    // Запас расписания: стык не зависит от JS-таймера в фоновой вкладке.
+    while (nextStart < context.currentTime + 120) schedule(nextStart, false);
+  }
+
+  function nativePlay() {
+    native = true;
+    if (context) context.close().catch(() => {});
+    if (wanted) music.play().catch(() => { wanted = false; updateSound(); });
+    updateSound();
+  }
+
+  function play() {
+    wanted = true;
+    if (native) return nativePlay();
+    try {
+      if (!context) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return nativePlay();
+        context = new AudioContext();
+        context.addEventListener('statechange', updateSound);
+      }
+      // Разблокировка звука непосредственно в обработчике нажатия.
+      context.resume().then(updateSound).catch(nativePlay);
+      if (buffer) {
+        fillSchedule();
+        updateSound();
+        return;
+      }
+      if (!loading) {
+        loading = fetch(music.currentSrc || music.src)
+          .then(response => {
+            if (!response.ok) throw new Error('Audio unavailable');
+            return response.arrayBuffer();
+          })
+          .then(bytes => context.decodeAudioData(bytes))
+          .then(decoded => {
+            if (native) return;
+            if (!Number.isFinite(decoded.duration) || decoded.duration < 1) throw new Error('Invalid audio');
+            buffer = decoded;
+            fade = Math.min(4, buffer.duration / 4);
+            started = true;
+            schedule(context.currentTime + 0.05, true);
+            fillSchedule();
+            if (!wanted) context.suspend().catch(() => {});
+          })
+          .catch(nativePlay)
+          .finally(updateSound);
+      }
+      updateSound();
+    } catch { nativePlay(); }
+  }
+
+  sound.addEventListener('click', () => {
+    if (!wanted) return play();
+    wanted = false;
+    if (native) music.pause();
+    else context?.suspend().then(updateSound).catch(updateSound);
+    updateSound();
+  });
   music.addEventListener('playing', updateSound);
   music.addEventListener('pause', updateSound);
-  music.addEventListener('error', updateSound);
-  sound.addEventListener('click', () => {
-    if (music.paused || music.error) play();
-    else music.pause();
-  });
+  music.addEventListener('error', () => { if (native) wanted = false; updateSound(); });
   sound.hidden = false;
   updateSound();
   return { play };
