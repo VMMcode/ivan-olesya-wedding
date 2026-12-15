@@ -26,9 +26,9 @@
   <meta name="twitter:image" content="https://vmmcode.github.io/ivan-olesya-wedding/img/og-cover-20261212.jpg">
   <meta name="twitter:image:alt" content="Иван и Олеся, 27 февраля 2027 — замок, бордовый бархат и золотой декор.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/css/nice-select2.css">
-  <link rel="stylesheet" href="style.css?v=20261213-rsvp-1">
+  <link rel="stylesheet" href="style.css?v=20261215-music-1">
   <script src="https://cdn.jsdelivr.net/npm/nice-select2@2.3.1/dist/js/nice-select2.js" defer></script>
-  <script src="script.js?v=20261214-rsvp-fields-1" defer></script>
+  <script src="script.js?v=20261215-music-1" defer></script>
   <link rel="preload" as="image" href="img/envelope-poster.webp?v=20261211-frame-match-3">
 </head>
 <body>
@@ -45,6 +45,33 @@
       <button class="envelope__skip" type="button" data-envelope-skip hidden>Пропустить</button>
     </div>
   </div>
+
+      <button
+        class="hero__sound"
+        type="button"
+        data-sound
+        aria-label="Музыка"
+        aria-pressed="false"
+        title="Включить музыку"
+        hidden
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M11 5 6 9H3v6h3l5 4z" />
+          <path
+            class="hero__sound-waves"
+            d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"
+          />
+          <path class="hero__sound-cross" d="m16 10 4 4m0-4-4 4" />
+        </svg>
+      </button>
 
   <main class="page">
     <!-- Первый экран: начало -->
@@ -342,5 +369,6 @@
     </section>
     <!-- До нашей встречи: конец -->
   </main>
+  <audio src="wedding-track-loop.mp3?v=20261215-music-1" preload="none" loop data-music></audio>
 </body>
 </html>

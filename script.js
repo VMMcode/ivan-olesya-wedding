@@ -1,5 +1,37 @@
 'use strict';
 
+/* --- Музыка: запуск жестом гостя, пауза/возобновление, готовый loop-трек --- */
+const invitationMusic = (() => {
+  const music = document.querySelector('[data-music]');
+  const sound = document.querySelector('[data-sound]');
+  if (!music || !sound) return null;
+
+  function updateSound() {
+    const playing = !music.paused && !music.error;
+    sound.setAttribute('aria-pressed', String(playing));
+    sound.title = playing ? 'Выключить музыку' : 'Включить музыку';
+  }
+
+  function play() {
+    try {
+      const playback = music.play();
+      if (playback) playback.catch(updateSound);
+    } catch { updateSound(); }
+  }
+
+  music.addEventListener('playing', updateSound);
+  music.addEventListener('pause', updateSound);
+  music.addEventListener('error', updateSound);
+  sound.addEventListener('click', () => {
+    if (music.paused || music.error) play();
+    else music.pause();
+  });
+  sound.hidden = false;
+  updateSound();
+  return { play };
+})();
+
+
 /* --- Конверт: видео и переход на совпадающей с референсом фазе --- */
 (() => {
   const envelope = document.querySelector('[data-envelope]');
@@ -148,12 +180,14 @@
   openButton.addEventListener('click', event => {
     if (opening || leaving) return;
     opening = true;
+    invitationMusic?.play();
     keyboardOpening = event.detail === 0;
     openButton.disabled = true;
     skipButton.hidden = false;
     if (keyboardOpening) skipButton.focus({ preventScroll: true });
     if (motion.matches) return reveal();
-    mixWithBackgroundAudio();
+    // При собственной музыке не переключаем общую аудиосессию в ambient.
+    if (!invitationMusic) mixWithBackgroundAudio();
     armWatchdog(12000);
     if (video.error) fallbackToMp4();
     else playVideo();

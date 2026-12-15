@@ -1566,3 +1566,40 @@ html.is-envelope-open body {
   .envelope__button:focus-visible .envelope__label,
   .envelope__skip:focus-visible { text-decoration: none; }
 }
+
+/* --- Музыка: кнопка из референса Эдгар/Кристина --- */
+.hero__sound {
+  position: fixed;
+  z-index: 5;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, calc(50% - min(100vw, 51.2rem) / 2 + 1rem));
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  aspect-ratio: 1;
+  border: 2px solid #f2e6d43d;
+  border-radius: 50%;
+  color: var(--bg-color);
+  background: #0000001a;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  box-shadow:
+    inset 0 1px 2px #00000024,
+    0 1px 0 #ffffff24;
+  transition: background-color 0.25s ease;
+}
+.hero__sound:hover {
+  background: #0000002e;
+}
+
+
+.hero__sound svg {
+  width: 2.2rem;
+}
+.hero__sound[aria-pressed="false"] .hero__sound-waves,
+.hero__sound[aria-pressed="true"] .hero__sound-cross {
+  display: none;
+}
+
+/* Кнопка скрыта вместе с приглашением до открытия конверта. */
+.is-envelope-open [data-sound] { visibility: hidden; pointer-events: none; }
